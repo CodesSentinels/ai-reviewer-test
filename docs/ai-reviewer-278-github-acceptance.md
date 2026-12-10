@@ -27,7 +27,7 @@
 | [PR #349 托管开关关闭](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/48500539460) | 审查成功，日志显示 GitHub 托管录制关闭。 |
 | [PR #350 仓库 opt-out](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/48500541386) | 审查成功，日志显示目标分支的 `.ai-reviewer.yml` 停止录制。 |
 
-从 OSS 控制台下载时，登录有对象读取权限的账号，搜索上述 Actions 日志中的 `run-record: wrote` 获得对象键。下载 `*.full.run-record.json` 和同一运行的 `*.snapshot.json`，文件名保持原样，放入 `functional-tests/reviewer-278/.private/oss-records/full/github/codesentinels/ai-reviewer-test/2026-12-10/`。`metadata/` 下只需要运行记录。命令行方式使用已有 OSS 只读凭证和原 Bucket／前缀，按 GitHub 仓库及日期筛选并保留布局。下例把文件放到 M1 checkout 可直接导入的 Git 忽略目录。
+从 OSS 控制台下载时，登录有对象读取权限的账号，搜索上述 Actions 日志中的 `run-record: wrote` 获得对象键。下载 `*.full.run-record.json` 和同一运行的 `*.snapshot.json`，文件名保持原样，放入 `functional-tests/reviewer-278/.private/oss-records/full/github/codessentinels/ai-reviewer-test/2026-12-10/`。`metadata/` 下只需要运行记录。命令行方式使用已有 OSS 只读凭证和原 Bucket／前缀，按 GitHub 仓库及日期筛选并保留布局。通过 `HTTPS_PROXY` 访问 OSS 时，在命令前加 `NODE_USE_ENV_PROXY=1`。下例把文件放到 M1 checkout 可直接导入的 Git 忽略目录。
 
 ```bash
 cd /path/to/m0-checkout
