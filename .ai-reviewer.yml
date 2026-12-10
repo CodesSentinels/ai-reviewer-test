@@ -5,3 +5,5 @@ profile:
 rules:
   - paths: ["functional-tests/reviewer-278/probes/**/*.ts"]
     instructions: Check calculations at inclusive thresholds and verify that units agree across files.
+
+run_record: off
