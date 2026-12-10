@@ -1,4 +1,4 @@
-name: Reviewer #278 GitHub acceptance
+name: 'Reviewer #278 GitHub acceptance'
 
 on:
   pull_request:

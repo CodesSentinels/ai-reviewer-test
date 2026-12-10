@@ -1,0 +1,95 @@
+name: 'Reviewer #278 M1 GitHub smoke'
+
+on:
+  push:
+    branches: [test/ai-reviewer-278-m0-m1]
+    paths:
+      - .github/workflows/reviewer-278-evals.yml
+      - functional-tests/reviewer-278/run.sh
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/create-github-app-token@v1
+        id: reviewer-token
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ai-reviewer
+      - uses: actions/checkout@v4
+        with:
+          repository: CodesSentinels/ai-reviewer
+          ref: ca9c0e7c24bae699da5dc7fe57d251890e433d53
+          path: reviewer
+          token: ${{ steps.reviewer-token.outputs.token }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+        working-directory: reviewer
+      - run: npm ci
+        working-directory: reviewer/evals
+      - run: bash functional-tests/reviewer-278/run.sh m1 reviewer
+      - name: Review one public seeded sample with OpenAI
+        working-directory: reviewer/evals
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${OPENAI_API_KEY:?OPENAI_API_KEY is required}"
+          export SMOKE_DIR="$RUNNER_TEMP/reviewer-278-m1-real"
+          export EVALS_DB_URL="file:$SMOKE_DIR/evals.db"
+          mkdir -p "$SMOKE_DIR/dataset"
+          cp -R datasets/seeded-v1/. "$SMOKE_DIR/dataset/"
+          node <<'NODE'
+          const fs = require('node:fs')
+          const manifestPath = `${process.env.SMOKE_DIR}/dataset/manifest.json`
+          const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+          manifest.name = 'github-278-real-smoke'
+          manifest.samples = manifest.samples.filter(sample => sample.id === 'seeded-cart-discount-threshold')
+          if (manifest.samples.length !== 1) throw new Error('Expected one seeded sample')
+          fs.writeFileSync(manifestPath, JSON.stringify(manifest))
+          NODE
+          args=(--dataset "$SMOKE_DIR/dataset" --impl real --light openai/gpt-5.4-nano
+            --heavy openai/gpt-5.4-mini --concurrency 1 --max-tokens 100000 --timeout 180 --out "$SMOKE_DIR/out")
+          if [[ -n "$DEEPSEEK_API_KEY" ]]; then
+            args+=(--judge deepseek/deepseek-chat)
+          fi
+          npm run replay -- "${args[@]}"
+          node <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          const assert = require('node:assert/strict')
+          const fs = require('node:fs')
+          const output = `${process.env.SMOKE_DIR}/out`
+          const dirs = fs.readdirSync(output)
+          assert.equal(dirs.length, 1)
+          const run = `${output}/${dirs[0]}`
+          const summary = JSON.parse(fs.readFileSync(`${run}/summary.json`, 'utf8'))
+          assert.equal(summary.impl, 'real')
+          assert.equal(summary.succeeded, 1)
+          const recordDir = `${run}/run-records`
+          const files = fs.readdirSync(recordDir)
+          assert.equal(files.length, 1)
+          const record = JSON.parse(fs.readFileSync(`${recordDir}/${files[0]}`, 'utf8'))
+          assert.ok(record.ops.tokens.inputTokens > 0, 'No model input tokens recorded')
+          assert.ok(record.ops.tokens.outputTokens > 0, 'No model output tokens recorded')
+          console.log(`OpenAI real eval smoke passed (${record.ops.tokens.inputTokens} input, ${record.ops.tokens.outputTokens} output tokens).`)
+          if (process.env.DEEPSEEK_API_KEY) {
+            const scores = JSON.parse(fs.readFileSync(`${run}/scores.json`, 'utf8'))
+            assert.ok(scores.some(score => score.scorerId === 'finding-judge' && score.error === null))
+            console.log('DeepSeek judge scorer completed.')
+          } else {
+            console.log('DeepSeek judge needs the repository secret DEEPSEEK_API_KEY.')
+          }
+          NODE
