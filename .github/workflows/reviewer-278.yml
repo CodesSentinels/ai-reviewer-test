@@ -1,0 +1,71 @@
+name: Reviewer #278 GitHub acceptance
+
+on:
+  pull_request:
+    branches:
+      - test/ai-reviewer-278-m0-m1
+      - test/ai-reviewer-278-m0-m1-*
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reviewer-278-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'test/ai-reviewer-278-probe-') &&
+      github.event.sender.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/create-github-app-token@v1
+        id: bot-token
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: |
+            ai-reviewer
+            ai-reviewer-test
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: CodesSentinels/ai-reviewer
+          ref: 27880220a9390f94132819751c454cdf64ea9ec4
+          path: .github/ai-reviewer-278-action
+          token: ${{ steps.bot-token.outputs.token }}
+          persist-credentials: false
+      - uses: ./.github/ai-reviewer-278-action
+        env:
+          GITHUB_TOKEN: ${{ steps.bot-token.outputs.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          AI_REVIEWER_LIGHT_MODEL: ${{ vars.AI_REVIEWER_LIGHT_MODEL }}
+          AI_REVIEWER_HEAVY_MODEL: ${{ vars.AI_REVIEWER_HEAVY_MODEL }}
+          RUN_RECORD: ${{ github.base_ref == 'test/ai-reviewer-278-m0-m1-full' && 'full' || vars.RUN_RECORD }}
+          RUN_RECORD_SAMPLE_RATE: ${{ github.base_ref == 'test/ai-reviewer-278-m0-m1-rate-zero' && '0' || '1' }}
+          RUN_RECORD_ALLOW_GITHUB_HOSTED: ${{ github.base_ref == 'test/ai-reviewer-278-m0-m1-hosted-off' && 'false' || vars.RUN_RECORD_ALLOW_GITHUB_HOSTED }}
+          RUN_RECORD_STORE: ${{ vars.RUN_RECORD_STORE }}
+          RUN_RECORD_OSS_REGION: ${{ vars.RUN_RECORD_OSS_REGION }}
+          RUN_RECORD_OSS_BUCKET: ${{ vars.RUN_RECORD_OSS_BUCKET }}
+          RUN_RECORD_OSS_PREFIX: ${{ vars.RUN_RECORD_OSS_PREFIX }}
+          RUN_RECORD_OSS_ENDPOINT: ${{ vars.RUN_RECORD_OSS_ENDPOINT }}
+          RUN_RECORD_OSS_CNAME: ${{ vars.RUN_RECORD_OSS_CNAME }}
+          OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
+          OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET || secrets.OSS_WRITE_ACCESS_KEY_SECRET }}
+        with:
+          bot_github_login: codesentinel-review-bot[bot]
+          review_simple_changes: true
+          review_comment_lgtm: false
+          openai_heavy_model: gpt-5.4-mini
+          enable_shell: false
+          enable_lint_tools: false
+          enable_semgrep: false

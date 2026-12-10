@@ -1,0 +1,7 @@
+version: 1
+profile:
+  languages: [typescript, vue]
+  domains: [frontend]
+rules:
+  - paths: ["functional-tests/reviewer-278/probes/**/*.ts"]
+    instructions: Check calculations at inclusive thresholds and verify that units agree across files.
