@@ -109,6 +109,8 @@ jobs:
           npm run replay -- --dataset "$smoke_dir/dataset" --impl real \
             --light deepseek/deepseek-chat --heavy deepseek/deepseek-chat --concurrency 1 \
             --max-tokens 100000 --timeout 180 --out "$smoke_dir/deepseek-out"
-          jq -er 'select(.versions.models.heavy.provider == "deepseek" and .ops.tokens.outputTokens > 0)
+          jq -er 'select(.versions.models.heavy.requested == "deepseek-chat"
+            and any((.runModelCalls[], .files[].modelCalls[]);
+              .role == "heavy" and .requestedModel == "deepseek-chat" and .usage.outputTokens > 0))
             | "DeepSeek real reviewer smoke passed (\(.ops.tokens.outputTokens) output tokens)."' \
             "$smoke_dir"/deepseek-out/*/run-records/*.json >> "$GITHUB_STEP_SUMMARY"
