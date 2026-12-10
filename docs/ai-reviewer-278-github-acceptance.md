@@ -22,6 +22,7 @@
 | [PR #347 重开](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/48506650601) | 相同 head SHA 被识别为已审，未重复录制。 |
 | [PR #346 初次 full](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/48500261285) | 写入 `full` 记录及快照，3 条 finding，5 次平台写入。 |
 | [PR #346 增量 full](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/48500592582) | 写入增量 `full` 记录及快照，1 条 finding，5 次平台写入。 |
+| [PR #346 零 finding 增量](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/48506818817) | 纯注释改动写入两份 `full` 对象，0 条 finding，3 次平台写入。 |
 | [PR #348 抽样率为零](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/48500528817) | 审查成功，日志显示 `not sampled this run (rate 0)`。 |
 | [PR #349 托管开关关闭](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/48500539460) | 审查成功，日志显示 GitHub 托管录制关闭。 |
 | [PR #350 仓库 opt-out](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/48500541386) | 审查成功，日志显示目标分支的 `.ai-reviewer.yml` 停止录制。 |
