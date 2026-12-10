@@ -48,11 +48,11 @@ bash /path/to/ai-reviewer-test/functional-tests/reviewer-278/run.sh records "$PW
 | M0-1b | 运行上下文显式注入、移除全局 setter | 上游仍采用样本子进程隔离，#278 允许延后。 |
 | M0-5、M0-5b | 默认关闭、抽样边界、两档、托管开关、目标分支 opt-out、录制失败仅告警 | 上游回归通过；真实 GitHub 各开关见目标分支表。 |
 | M0-6、M0-9 | 五种 `endState`、`chatResult` 及用量、finding 的路径／SHA／行号 | 上游回归与契约测试通过。 |
-| M0-7、M0-7b、M0-8 | 模型变量、错误配置、OpenAI／DeepSeek 路由与兼容网关、原生工具降级、cached tokens 与价格 | 模拟路由及费用回归通过。真实 DeepSeek 和配置单价后的用量待验收。 |
+| M0-7、M0-7b、M0-8 | 模型变量、错误配置、OpenAI／DeepSeek 路由与兼容网关、原生工具降级、cached tokens 与价格 | 模拟路由及费用回归通过。M1 GitHub Runner 已用 OpenAI、DeepSeek 分别完成真实审查。生产配置单价后的用量仍待验收。 [GitHub Actions](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/48507591309) |
 | M0-7a | TypeScript、lint、三个入口的打包与启动 | 上游 3,949 项回归、lint、build、package、smoke 通过，有 12 项按上游门控跳过。 |
 | M0-11、M0-11b、M0-12 | 本地存储、过期清理、OSS 切换与读写边界、假密钥和源码探针 | 上游本地、模拟 OSS、探针测试通过。真实 Bucket 的下载、禁止覆盖、删除和生命周期规则单独验收。 |
 | M1-1、M1-2a | 独立依赖、类型检查、工作流、实验模型与隔离、Mastra 实验 API 对比 | 178 项评测测试通过，8 个样本分别以两组模型运行。 [GitHub Actions](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/48504088779) |
-| M1-2b、M1-5 | 真实编排的子进程、模型覆盖、并发、单样本超时、tokens／成本上限 | 适配层、子进程及预算回归通过。CLI 模拟回放 8/8，tokens 上限用例退出 2。GitHub CI 真实 OpenAI 单样本回放通过，12,126 tokens。 [GitHub Actions 首次运行](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/48504088779/attempts/1) |
+| M1-2b、M1-5 | 真实编排的子进程、模型覆盖、并发、单样本超时、tokens／成本上限 | 适配层、子进程及预算回归通过。CLI 模拟回放 8/8，tokens 上限用例退出 2。GitHub CI 上 OpenAI 与 DeepSeek 的真实单样本回放均通过，记录包含真实模型用量。 [GitHub Actions](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/48507591309) |
 | M1-3 | 历史导入、筛选、幂等、至少 30 个独立 PR | 导入回归通过，真实样本待取证。计数用仓库和 PR 号，避免把多次运行计成多个 PR。 |
 | M1-4 | 至少 20 个固定 SHA 的植入样本及可定位 ground truth | Schema 验证通过，22 个样本、25 处问题、3 处诱饵，标注待人工复核。 |
 | M1-6、M1-7、M1-8 | 分数、异厂商 judge、标注队列和一致率 | 确定性 scorer、judge 模拟响应和一致率回归通过。GitHub 用 OpenAI 审查、DeepSeek 裁判，公开植入单样本精度 0.5、语义召回 1。真实数据集的人工一致率待验收。 [GitHub Actions 重跑](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/48504088779/attempts/2) |
