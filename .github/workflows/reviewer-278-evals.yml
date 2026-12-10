@@ -87,9 +87,28 @@ jobs:
           console.log(`OpenAI real eval smoke passed (${record.ops.tokens.inputTokens} input, ${record.ops.tokens.outputTokens} output tokens).`)
           if (process.env.DEEPSEEK_API_KEY) {
             const scores = JSON.parse(fs.readFileSync(`${run}/scores.json`, 'utf8'))
-            assert.ok(scores.some(score => score.scorerId === 'finding-judge' && score.error === null))
-            console.log('DeepSeek judge scorer completed.')
+            const judge = scores.find(score => score.scorerId === 'finding-judge')
+            assert.ok(judge && judge.error === null, 'DeepSeek judge scorer failed')
+            console.log(`DeepSeek finding precision: ${judge.score ?? 'no finding to score'}.`)
           } else {
             console.log('DeepSeek judge needs the repository secret DEEPSEEK_API_KEY.')
           }
           NODE
+      - name: Verify DeepSeek as the reviewer
+        working-directory: reviewer/evals
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$DEEPSEEK_API_KEY" ]]; then
+            echo 'DeepSeek reviewer needs the repository secret DEEPSEEK_API_KEY.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          smoke_dir="$RUNNER_TEMP/reviewer-278-m1-real"
+          export EVALS_DB_URL="file:$smoke_dir/evals.db"
+          npm run replay -- --dataset "$smoke_dir/dataset" --impl real \
+            --light deepseek/deepseek-chat --heavy deepseek/deepseek-chat --concurrency 1 \
+            --max-tokens 100000 --timeout 180 --out "$smoke_dir/deepseek-out"
+          jq -er 'select(.versions.models.heavy.provider == "deepseek" and .ops.tokens.outputTokens > 0)
+            | "DeepSeek real reviewer smoke passed (\(.ops.tokens.outputTokens) output tokens)."' \
+            "$smoke_dir"/deepseek-out/*/run-records/*.json >> "$GITHUB_STEP_SUMMARY"

@@ -95,6 +95,7 @@ case "$mode" in
     evidence=$(mktemp -d "${TMPDIR:-/tmp}/reviewer-278-records.XXXXXX")
     printf '私有证据目录 %s\n' "$evidence"
     npm run --silent records:check -- --root "$record_dir" --json > "$evidence/check.json"
+    npm run replay -- --out "$evidence/replay" "$record_dir/full"
     node - "$evidence/check.json" "$lint_requirement" <<'NODE'
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -110,7 +111,6 @@ assert.equal(report.counts.snapshots, report.counts.records.full)
 assert.deepEqual(missing, [], '缺少必测录制场景')
 console.log(`记录校验通过。待人工复核的令牌疑似项 ${report.notes.length} 条。`)
 NODE
-    npm run replay -- --out "$evidence/replay" "$record_dir/full"
     ;;
   *) fail '用法  run.sh m0|m1|compare|records ...' ;;
 esac
