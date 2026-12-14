@@ -41,6 +41,7 @@ if (expectNone) {
   } else {
     assert.equal(Boolean(record.snapshotRef.incrementalBaseSha), event === 'synchronize')
     const snapshot = readFileSync(join(records[0].parentPath, `${record.snapshotId}.snapshot.json`), 'utf8')
+    assert.ok(snapshot.includes('ReservationBook'), 'Expected the inventory source in the full snapshot')
     assert.ok(!snapshot.includes('m0-regression-fixture-only-20261214-067db2'))
     assert.ok(record.files.flatMap(file => file.modelCalls).some(call => 'chatResult' in call))
   }

@@ -6,6 +6,8 @@ on:
     paths:
       - .github/workflows/reviewer-278-m0.yml
       - functional-tests/reviewer-278-m0/run.sh
+      - functional-tests/reviewer-278-m0/capture-oss.cjs
+      - functional-tests/reviewer-278-m0/verify-capture.mjs
   pull_request:
     branches: [test/ai-reviewer-278-m0-regression, test/ai-reviewer-278-m0-regression-optout]
     types: [opened, synchronize, reopened]
