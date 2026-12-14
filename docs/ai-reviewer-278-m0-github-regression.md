@@ -2,11 +2,13 @@
 
 2026-12-14。测试分支 `test/ai-reviewer-278-m0-regression`。上游固定 `develop` 提交 `fcd8975f1bf97d4f319f18f957dec1f5a3d65247`。GitHub CI 从该提交重新打包并检查 `dist/SOURCE_SHA`，覆盖 M0 原始改动及后续的 OSS Brotli、分片上传改动。 [上游任务 #278](https://github.com/CodesSentinels/ai-reviewer/issues/278) · [压缩和分片改动 #294](https://github.com/CodesSentinels/ai-reviewer/pull/294)
 
+本轮修改点、PR 与运行证据也已记录到 [测试仓库 issue #357](https://github.com/CodesSentinels/ai-reviewer-test/issues/357)。
+
 ## 真实 PR
 
 | PR | 业务改动 | 在线断言 |
 | --- | --- | --- |
-| [#354](https://github.com/CodesSentinels/ai-reviewer-test/pull/354) | 库存预留，SKU 合并、库存不足的原子性、捕获与过期归还 | OpenAI 初次审查 5 条 finding，增量审查 0 条。两条 `full` 记录均通过 schema 校验和逐字回放。与首次审查同一 job 的传输探针实测了 Brotli 单次 PUT 和 5 片上传。 [首次](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49233806828) · [增量](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49234294989) |
+| [#354](https://github.com/CodesSentinels/ai-reviewer-test/pull/354) | 库存预留，SKU 合并、库存不足的原子性、捕获与过期归还 | OpenAI 初次审查 5 条 finding，增量审查 0 条。两条 `full` 记录均通过 schema 校验和逐字回放。相同 HEAD 重开时去重。与首次审查同一 job 的传输探针实测了 Brotli 单次 PUT 和 5 片上传。 [首次](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49233806828) · [增量](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49234294989) · [重开](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49235025813) |
 | [#351](https://github.com/CodesSentinels/ai-reviewer-test/pull/351) | 冷链调度，承运商切换、重试、幂等 | DeepSeek 实审 9 条 finding，`web_search` 降级为只读代码工具，测试价格与 cached tokens 有记录。`metadata` schema 和源码、模型输出、平台写参数边界通过。 [运行](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49233795205) |
 | [#352](https://github.com/CodesSentinels/ai-reviewer-test/pull/352) | 发票清算，整数分、部分付款、退款、事件去重 | 目标分支 `run_record: off` 生效，审查正常完成且无成功上传。 [运行](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49233806819) |
 | [#355](https://github.com/CodesSentinels/ai-reviewer-test/pull/355) | 复用同一可运行清算用例 | 指向本机测试端口，成功触发录制失败路径。PR 审查仍成功，无成功上传。 [运行](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49233810427) |
@@ -39,6 +41,7 @@
 
 - 本地和 GitHub 各通过上游测试 29 套、865 项。GitHub bundle 从指定源码构建成功。`src/replay` 行覆盖率 93.79%，分支覆盖率 85.61%。GitHub 上的 ESLint 测试显式使用上游配置，避免读取外层测试仓库配置。 [GitHub 回归运行](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49234851363)
 - 三套业务用例 9 个测试通过，其中库存 PR 的增量提交新增 1 项测试。
+- 六条真实 PR 均有机器人审查。首次审查、库存增量和同一 HEAD 重开的 GitHub 工作流均通过。
 - 旧版 OSS 录制的 3 条 `full` 样本用当前提交并发回放全部通过。修改 finding 哈希会判定差异，删除配对快照会判定输入错误，两条负例均返回退出码 1。
 - OSS 线上下载和生命周期依照已有验收。本轮继续以 M0 代码逻辑为主，读写协议异常、解压、清理保护由确定性测试覆盖。
 
