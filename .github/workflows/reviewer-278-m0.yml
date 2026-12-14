@@ -1,0 +1,118 @@
+name: 'Reviewer #278 GitHub M0 regression'
+
+on:
+  push:
+    branches: [test/ai-reviewer-278-m0-regression]
+    paths:
+      - .github/workflows/reviewer-278-m0.yml
+      - functional-tests/reviewer-278-m0/run.sh
+  pull_request:
+    branches: [test/ai-reviewer-278-m0-regression, test/ai-reviewer-278-m0-regression-optout]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+env:
+  REVIEWER_REVISION: fcd8975f1bf97d4f319f18f957dec1f5a3d65247
+
+concurrency:
+  group: reviewer-278-m0-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  business:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'test/ai-reviewer-278-m0-case-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test 'functional-tests/reviewer-278-m0/business/**/*.test.mjs'
+
+  reviewer:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       startsWith(github.head_ref, 'test/ai-reviewer-278-m0-case-') &&
+       github.event.sender.type != 'Bot')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/create-github-app-token@v1
+        id: reviewer-token
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ai-reviewer,ai-reviewer-test
+      - uses: actions/checkout@v4
+        with:
+          repository: CodesSentinels/ai-reviewer
+          ref: ${{ env.REVIEWER_REVISION }}
+          path: .github/m0-reviewer
+          token: ${{ steps.reviewer-token.outputs.token }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+        working-directory: .github/m0-reviewer
+      - name: Run upstream M0 and GitHub regression tests
+        if: github.event_name == 'push'
+        run: bash functional-tests/reviewer-278-m0/run.sh upstream .github/m0-reviewer
+      - name: Build the GitHub bundle from its pinned source
+        if: github.event_name == 'pull_request'
+        working-directory: .github/m0-reviewer
+        run: |
+          npm run build
+          npm run package:github
+          test "$(cat dist/SOURCE_SHA)" = "$REVIEWER_REVISION"
+      - name: Review the real pull request
+        if: github.event_name == 'pull_request'
+        uses: ./.github/m0-reviewer
+        env:
+          GITHUB_TOKEN: ${{ steps.reviewer-token.outputs.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          M0_REGRESSION_PROBE_TOKEN: m0-regression-fixture-only-20261214-067db2
+          AI_REVIEWER_LIGHT_MODEL: ${{ github.head_ref == 'test/ai-reviewer-278-m0-case-dispatch' && '{"provider":"deepseek","name":"deepseek-chat","apiKeyRef":"DEEPSEEK_API_KEY","pricing":{"input":1,"output":2,"cachedInput":0.25}}' || '' }}
+          AI_REVIEWER_HEAVY_MODEL: ${{ github.head_ref == 'test/ai-reviewer-278-m0-case-dispatch' && '{"provider":"deepseek","name":"deepseek-chat","apiKeyRef":"DEEPSEEK_API_KEY","pricing":{"input":1,"output":2,"cachedInput":0.25}}' || '{"provider":"openai","name":"gpt-5.4-mini","pricing":{"input":1,"output":2,"cachedInput":0.25}}' }}
+          RUN_RECORD: ${{ github.head_ref == 'test/ai-reviewer-278-m0-case-dispatch' && 'metadata' || 'full' }}
+          RUN_RECORD_SAMPLE_RATE: ${{ github.head_ref == 'test/ai-reviewer-278-m0-case-rate-zero' && '0' || '1' }}
+          RUN_RECORD_ALLOW_GITHUB_HOSTED: ${{ github.head_ref == 'test/ai-reviewer-278-m0-case-hosted-off' && 'false' || vars.RUN_RECORD_ALLOW_GITHUB_HOSTED }}
+          RUN_RECORD_STORE: oss
+          RUN_RECORD_OSS_REGION: ${{ vars.RUN_RECORD_OSS_REGION }}
+          RUN_RECORD_OSS_BUCKET: ${{ vars.RUN_RECORD_OSS_BUCKET }}
+          RUN_RECORD_OSS_PREFIX: ${{ vars.RUN_RECORD_OSS_PREFIX }}
+          RUN_RECORD_OSS_ENDPOINT: ${{ github.head_ref == 'test/ai-reviewer-278-m0-case-oss-failure' && 'https://127.0.0.1:9' || vars.RUN_RECORD_OSS_ENDPOINT }}
+          RUN_RECORD_OSS_CNAME: ${{ vars.RUN_RECORD_OSS_CNAME }}
+          OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
+          OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET || secrets.OSS_WRITE_ACCESS_KEY_SECRET }}
+        with:
+          bot_github_login: codesentinel-review-bot[bot]
+          review_simple_changes: true
+          review_comment_lgtm: false
+          enable_web_search: ${{ github.head_ref == 'test/ai-reviewer-278-m0-case-dispatch' }}
+          enable_shell: false
+          enable_lint_tools: false
+          enable_semgrep: false
+      - name: Exercise single and multipart uploads against OSS
+        if: github.event.action == 'opened' && github.head_ref == 'test/ai-reviewer-278-m0-case-inventory'
+        env:
+          RUN_RECORD_OSS_REGION: ${{ vars.RUN_RECORD_OSS_REGION }}
+          RUN_RECORD_OSS_BUCKET: ${{ vars.RUN_RECORD_OSS_BUCKET }}
+          RUN_RECORD_OSS_PREFIX: ${{ vars.RUN_RECORD_OSS_PREFIX }}
+          RUN_RECORD_OSS_ENDPOINT: ${{ vars.RUN_RECORD_OSS_ENDPOINT }}
+          RUN_RECORD_OSS_CNAME: ${{ vars.RUN_RECORD_OSS_CNAME }}
+          OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
+          OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET || secrets.OSS_WRITE_ACCESS_KEY_SECRET }}
+        run: node functional-tests/reviewer-278-m0/oss-transport.mjs "$PWD/.github/m0-reviewer/lib/replay/oss-client.js"

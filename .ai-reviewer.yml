@@ -1,0 +1,9 @@
+version: 1
+profile:
+  languages: [javascript, typescript]
+  domains: [backend]
+exclude:
+  - '**/generated/**'
+rules:
+  - paths: ["functional-tests/reviewer-278-m0/business/**"]
+    instructions: Check inventory and money invariants across modules, including retries, exact boundaries, and idempotent writes.

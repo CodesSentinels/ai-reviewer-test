@@ -12,6 +12,9 @@ on:
       - "test/dev*"
   pull_request:
     types: [opened, synchronize, reopened]
+    branches-ignore:
+      - test/ai-reviewer-278-m0-regression
+      - test/ai-reviewer-278-m0-regression-optout
   pull_request_review_comment:
     types: [created]
   issue_comment:
