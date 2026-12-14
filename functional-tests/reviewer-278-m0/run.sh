@@ -8,7 +8,7 @@ case "$mode" in
   upstream)
     cd "$checkout"
     [[ $(git rev-parse HEAD) == "$revision" ]]
-    npm run lint
+    ESLINT_USE_FLAT_CONFIG=false npm run lint -- --no-eslintrc --config .eslintrc.json
     npm run build
     npm run package:github
     npm test -- --runInBand --testTimeout=20000 --runTestsByPath \
