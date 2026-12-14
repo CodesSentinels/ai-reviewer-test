@@ -81,10 +81,12 @@ jobs:
         uses: ./.github/m0-reviewer
         env:
           GITHUB_TOKEN: ${{ steps.reviewer-token.outputs.token }}
+          NODE_OPTIONS: --require=${{ github.workspace }}/functional-tests/reviewer-278-m0/capture-oss.cjs
+          M0_RECORD_EVIDENCE: ${{ runner.temp }}/reviewer-278-records
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           M0_REGRESSION_PROBE_TOKEN: m0-regression-fixture-only-20261214-067db2
-          AI_REVIEWER_LIGHT_MODEL: ${{ github.head_ref == 'test/ai-reviewer-278-m0-case-dispatch' && '{"provider":"deepseek","name":"deepseek-chat","apiKeyRef":"DEEPSEEK_API_KEY","pricing":{"input":1,"output":2,"cachedInput":0.25}}' || '' }}
+          AI_REVIEWER_LIGHT_MODEL: ${{ github.head_ref == 'test/ai-reviewer-278-m0-case-dispatch' && '{"provider":"deepseek","name":"deepseek-chat","apiKeyRef":"DEEPSEEK_API_KEY","pricing":{"input":1,"output":2,"cachedInput":0.25}}' || '{"provider":"openai","name":"gpt-5.4-nano","pricing":{"input":1,"output":2,"cachedInput":0.25}}' }}
           AI_REVIEWER_HEAVY_MODEL: ${{ github.head_ref == 'test/ai-reviewer-278-m0-case-dispatch' && '{"provider":"deepseek","name":"deepseek-chat","apiKeyRef":"DEEPSEEK_API_KEY","pricing":{"input":1,"output":2,"cachedInput":0.25}}' || '{"provider":"openai","name":"gpt-5.4-mini","pricing":{"input":1,"output":2,"cachedInput":0.25}}' }}
           RUN_RECORD: ${{ github.head_ref == 'test/ai-reviewer-278-m0-case-dispatch' && 'metadata' || 'full' }}
           RUN_RECORD_SAMPLE_RATE: ${{ github.head_ref == 'test/ai-reviewer-278-m0-case-rate-zero' && '0' || '1' }}
@@ -105,6 +107,26 @@ jobs:
           enable_shell: false
           enable_lint_tools: false
           enable_semgrep: false
+      - name: Validate captured OSS bytes and replay full records offline
+        if: github.event_name == 'pull_request'
+        env:
+          CASE_BRANCH: ${{ github.head_ref }}
+          PR_EVENT: ${{ github.event.action }}
+        run: |
+          root="$RUNNER_TEMP/reviewer-278-records"
+          case_name="${CASE_BRANCH#test/ai-reviewer-278-m0-case-}"
+          node functional-tests/reviewer-278-m0/verify-capture.mjs "$root" "$case_name" "$PR_EVENT" "$REVIEWER_REVISION"
+          if [[ -d "$root" ]]; then
+            cd .github/m0-reviewer
+            npm run records:check -- --root "$root"
+            if [[ -d "$root/full" ]]; then
+              replay="$RUNNER_TEMP/reviewer-278-replay"
+              node_modules/.bin/ncc build lib/replay-entry.js -o "$replay" --quiet
+              cp node_modules/@dqbd/tiktoken/tiktoken_bg.wasm "$replay/"
+              printf '%s\n' "$REVIEWER_REVISION" > "$replay/SOURCE_SHA"
+              node "$replay/index.js" --out "$RUNNER_TEMP/reviewer-278-results" "$root/full"
+            fi
+          fi
       - name: Exercise single and multipart uploads against OSS
         if: github.event.action == 'opened' && github.head_ref == 'test/ai-reviewer-278-m0-case-inventory'
         env:
