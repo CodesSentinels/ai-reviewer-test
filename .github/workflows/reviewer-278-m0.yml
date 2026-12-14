@@ -60,27 +60,27 @@ jobs:
         with:
           repository: CodesSentinels/ai-reviewer
           ref: ${{ env.REVIEWER_REVISION }}
-          path: .github/m0-reviewer
+          path: m0-reviewer
           token: ${{ steps.reviewer-token.outputs.token }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
-        working-directory: .github/m0-reviewer
+        working-directory: m0-reviewer
       - name: Run upstream M0 and GitHub regression tests
         if: github.event_name == 'push'
-        run: bash functional-tests/reviewer-278-m0/run.sh upstream .github/m0-reviewer
+        run: bash functional-tests/reviewer-278-m0/run.sh upstream m0-reviewer
       - name: Build the GitHub bundle from its pinned source
         if: github.event_name == 'pull_request'
-        working-directory: .github/m0-reviewer
+        working-directory: m0-reviewer
         run: |
           npm run build
           npm run package:github
           test "$(cat dist/SOURCE_SHA)" = "$REVIEWER_REVISION"
       - name: Review the real pull request
         if: github.event_name == 'pull_request'
-        uses: ./.github/m0-reviewer
+        uses: ./m0-reviewer
         env:
           GITHUB_TOKEN: ${{ steps.reviewer-token.outputs.token }}
           NODE_OPTIONS: --require=${{ github.workspace }}/functional-tests/reviewer-278-m0/capture-oss.cjs
@@ -119,7 +119,7 @@ jobs:
           case_name="${CASE_BRANCH#test/ai-reviewer-278-m0-case-}"
           node functional-tests/reviewer-278-m0/verify-capture.mjs "$root" "$case_name" "$PR_EVENT" "$REVIEWER_REVISION"
           if [[ -d "$root" ]]; then
-            cd .github/m0-reviewer
+            cd m0-reviewer
             npm run records:check -- --root "$root"
             if [[ -d "$root/full" ]]; then
               replay="$RUNNER_TEMP/reviewer-278-replay"
@@ -139,4 +139,4 @@ jobs:
           RUN_RECORD_OSS_CNAME: ${{ vars.RUN_RECORD_OSS_CNAME }}
           OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
           OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_ACCESS_KEY_SECRET || secrets.OSS_WRITE_ACCESS_KEY_SECRET }}
-        run: node functional-tests/reviewer-278-m0/oss-transport.mjs "$PWD/.github/m0-reviewer/lib/replay/oss-client.js"
+        run: node functional-tests/reviewer-278-m0/oss-transport.mjs "$PWD/m0-reviewer/lib/replay/oss-client.js"

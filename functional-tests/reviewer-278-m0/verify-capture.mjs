@@ -25,7 +25,9 @@ if (expectNone) {
   assert.equal(record.tier, metadata ? 'metadata' : 'full')
   assert.ok(record.ops.tokens.inputTokens > 0)
   assert.ok(record.ops.tokens.outputTokens > 0)
-  assert.ok(record.ops.costUsd > 0, 'Expected usage at explicit test prices')
+  const { inputTokens, cachedInputTokens, outputTokens } = record.ops.tokens
+  const expectedCost = (inputTokens - cachedInputTokens + cachedInputTokens * 0.25 + outputTokens * 2) / 1_000_000
+  assert.ok(Math.abs(record.ops.costUsd - expectedCost) < 1e-8, 'Cost must use cached and regular test prices')
   assert.ok(record.writes.length > 0)
   for (const finding of record.findings) {
     assert.equal(finding.sha, record.snapshotRef.headSha)
