@@ -39,6 +39,12 @@ export class ReservationBook {
     return this.#receipt(reservation)
   }
 
+  reservationStatus(id) {
+    this.#expire(this.now())
+    const current = this.#orders.get(id)
+    return current ? this.#receipt(current) : null
+  }
+
   settle(id, decision) {
     if (!['capture', 'cancel'].includes(decision)) throw new TypeError('Unknown reservation decision')
     this.#expire(this.now())

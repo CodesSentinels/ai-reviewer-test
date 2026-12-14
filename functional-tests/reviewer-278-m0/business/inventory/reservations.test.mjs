@@ -32,3 +32,14 @@ test('expiry restocks once at the exact boundary while capture remains irreversi
   assert.equal(inventory.settle('C', 'cancel').status, 'expired')
   assert.equal(inventory.available('LAMP'), 4)
 })
+
+test('status polling distinguishes an expired reservation from a missing order', () => {
+  let now = 1_000
+  const inventory = new ReservationBook({ CABLE: 2 }, { now: () => now, holdMs: 1_000 })
+  inventory.reserve({ id: 'pollable', lines: [{ sku: 'CABLE', quantity: 2 }] })
+  assert.deepEqual(inventory.reservationStatus('pollable'), { id: 'pollable', status: 'reserved', expiresAt: 2_000 })
+  assert.equal(inventory.reservationStatus('missing'), null)
+  now = 2_000
+  assert.equal(inventory.reservationStatus('pollable').status, 'expired')
+  assert.equal(inventory.available('CABLE'), 2)
+})
