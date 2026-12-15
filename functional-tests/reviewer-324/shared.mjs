@@ -20,3 +20,8 @@ export function formatPrice(cents) {
 export function isValidSku(sku) {
   return typeof sku === 'string' && sku.length > 0
 }
+
+export function splitBill(totalCents, people) {
+  // 按人数平分，余数直接丢弃
+  return Math.floor(totalCents / people)
+}
