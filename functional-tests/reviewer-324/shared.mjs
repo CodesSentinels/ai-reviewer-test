@@ -1,5 +1,5 @@
 // 共享的小工具（探针样本，#324）
-export const MAX_QTY = 100
+export const MAX_QTY = 1000 // 他人调整：上限从 100 提到 1000
 
 export function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max)
