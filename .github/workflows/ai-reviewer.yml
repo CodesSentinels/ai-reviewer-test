@@ -1,83 +1,80 @@
-name: Code Review
-
-permissions:
-  contents: read
-  pull-requests: write
-  issues: write
+name: Reviewer 330 GitHub
 
 on:
-  push:
-    branches:
-      - main
-      - "test/dev*"
-  pull_request:
+  pull_request_target:
+    branches: ['test/ai-reviewer-330-github', 'test/ai-reviewer-330-github-*']
     types: [opened, synchronize, reopened]
   pull_request_review_comment:
     types: [created]
-  issue_comment:
-    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
 
 concurrency:
-  # Bot-triggered events (e.g. the ACK comment from resolve) get a unique group
-  # per run so they never cancel the human-triggered resolve run.
-  group: >-
-    ${{ github.event.sender.type == 'Bot'
-        && format('bot-noop-{0}', github.run_id)
-        || format('{0}-{1}-{2}-{3}',
-             github.repository,
-             github.event.number || github.head_ref || github.sha,
-             github.workflow,
-             github.event.comment.id || 'pr') }}
-  cancel-in-progress: ${{ github.event_name != 'pull_request_review_comment' &&
-    github.event_name != 'issue_comment' }}
+  group: reviewer-330-${{ github.event.pull_request.number }}-${{ github.event.comment.id || 'auto' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
 
 jobs:
-  review:
-    runs-on: ubuntu-latest
+  check:
     if: >-
-      github.event.sender.type != 'Bot' &&
-      (github.event_name != 'issue_comment' ||
-      github.event.issue.pull_request != null)
+      github.repository == 'CodesSentinels/ai-reviewer-test' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'test/330/') &&
+      startsWith(github.event.pull_request.base.ref, 'test/ai-reviewer-330-github') &&
+      github.event.sender.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      EVIDENCE: ${{ runner.temp }}/reviewer330
+      REVIEWER: ${{ github.workspace }}/.reviewer
     steps:
-      # 生成 GitHub App installation token
+      - uses: actions/checkout@v4
+        with:
+          ref: test/ai-reviewer-330-github
+          persist-credentials: false
       - uses: actions/create-github-app-token@v1
-        id: bot-token
+        id: bot
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
-          # ai-reviewer 已转为私有仓库：不指定时 token 只覆盖当前仓库，拉不到 action 代码
           owner: ${{ github.repository_owner }}
           repositories: ai-reviewer-test,ai-reviewer
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - uses: actions/checkout@v4
-      # R9 锁定 SHA（develop 上的 v0.3.0-rc.3，#324 finding 标记与 #322 回测，dist SOURCE_SHA 4f8fe58）
       - uses: actions/checkout@v4
         with:
           repository: CodesSentinels/ai-reviewer
+          # R11 / v0.3.0-rc.3, bundle SOURCE_SHA 4f8fe58.
           ref: 1abc4304f86d54ff534089500a18720b3d01ab56
-          path: .github/ai-reviewer-action
-          token: ${{ steps.bot-token.outputs.token }}
-      - uses: ./.github/ai-reviewer-action
-        env:
-          GITHUB_TOKEN: ${{ steps.bot-token.outputs.token }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          # R10（ai-reviewer#330 A10–A14）：模型变量，未设置时为空串，沿用下面的 openai_*_model。
-          # 回测期间指向模拟模型服务，测完删除仓库变量即恢复。
-          AI_REVIEWER_LIGHT_MODEL: ${{ vars.AI_REVIEWER_LIGHT_MODEL }}
-          AI_REVIEWER_HEAVY_MODEL: ${{ vars.AI_REVIEWER_HEAVY_MODEL }}
-          MOCK_MODEL_KEY: ${{ secrets.MOCK_MODEL_KEY }}
+          path: .reviewer
+          token: ${{ steps.bot.outputs.token }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
         with:
-          bot_github_login: "codesentinel-review-bot[bot]"
-          # resolve_token: ${{ secrets.BOT_PAT }}
-          debug: true
-          review_simple_changes: false
-          review_comment_lgtm: false
-          openai_heavy_model: gpt-5.4-mini
-          enable_shell: false
-          enable_web_search: true
-          enable_dependency_analysis: true
-          enable_lint_tools: true
-          enable_semgrep: true
-          debug_resolve_inject_failures: "3"
+          node-version: '24'
+      - name: Start synthetic model and storage services
+        env:
+          STATUS_TOKEN: ${{ github.token }}
+        run: bash functional-tests/reviewer-330/start.sh
+      - name: Run the pinned Action entry point
+        env:
+          GITHUB_TOKEN: ${{ steps.bot.outputs.token }}
+          # Credentials for the B11 cloud upload only.
+          CLOUD_OSS_ID: ${{ startsWith(github.event.pull_request.head.ref, 'test/330/large') && secrets.OSS_ACCESS_KEY_ID || '' }}
+          CLOUD_OSS_SECRET: ${{ startsWith(github.event.pull_request.head.ref, 'test/330/large') && secrets.OSS_WRITE_ACCESS_KEY_SECRET || '' }}
+          CLOUD_OSS_BUCKET: ${{ vars.RUN_RECORD_OSS_BUCKET }}
+          CLOUD_OSS_REGION: ${{ vars.RUN_RECORD_OSS_REGION }}
+          CLOUD_OSS_PREFIX: ${{ vars.RUN_RECORD_OSS_PREFIX }}
+        run: bash functional-tests/reviewer-330/run.sh
+      - name: Verify GitHub publication and service evidence
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node functional-tests/reviewer-330/verify.mjs
+      - uses: actions/upload-artifact@v4
+        if: success() || failure()
+        with:
+          name: reviewer330-evidence-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/reviewer330/result.json
+          if-no-files-found: warn
+          retention-days: 14

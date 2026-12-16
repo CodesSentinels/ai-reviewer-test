@@ -1,0 +1,161 @@
+import { createServer } from 'node:http'
+import { mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
+import {
+  append, attempt, dir, fixtureDir, holdCases, isCommand, modelProbe, pr, scenario,
+  sourceProbe, token, usagePath
+} from './shared.mjs'
+
+const storage = join(dir, 'objects')
+mkdirSync(storage, { mode: 0o700 })
+const states = new Map()
+const withinHold = () => holdCases.has(scenario) && attempt === 1 &&
+  (scenario !== 'stale' || isCommand)
+let serial = 0
+let held = false
+const eventTitle = () => JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).pull_request.title
+
+async function github(path, body) {
+  const response = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/${path}`, {
+    headers: {
+      accept: 'application/vnd.github+json',
+      authorization: `Bearer ${process.env.STATUS_TOKEN}`
+    },
+    ...(body && { method: 'POST', body: JSON.stringify(body) }),
+    signal: AbortSignal.timeout(10000)
+  })
+  if (!response.ok) throw new Error(`GitHub fixture control failed with ${response.status}`)
+  return response.json()
+}
+
+async function hold(file) {
+  if (held || !withinHold() || !['h1', 'review'].includes(file)) return
+  if (scenario === 'burst' && eventTitle() !== 'GH330 H1') return
+  held = true
+  await github(`statuses/${pr.head.sha}`, {
+    state: 'pending',
+    context: `reviewer-330/${scenario}`,
+    description: 'Synthetic model response is held',
+    target_url: `https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
+  })
+  append('model.jsonl', { kind: 'held', file })
+  for (let n = 0; n < 75; n++) {
+    const current = await github(`pulls/${pr.number}`)
+    if (current.body?.includes('<!-- gh330:release -->')) {
+      append('model.jsonl', { kind: 'released', file })
+      return
+    }
+    await delay(3000)
+  }
+  append('model.jsonl', { kind: 'hold-expired', file })
+  throw new Error('The model hold expired before the probe was released')
+}
+
+function toolFor(file, step) {
+  if (scenario === 'tools' && file === 'readonly' && step < 10) {
+    const commands = [
+      ['list_directory', { path: fixtureDir }],
+      ['search_code', { query: 'formatPrice' }],
+      ...Array.from({ length: 8 }, (_, index) =>
+        ['read_file', { path: `${fixtureDir}/readonly.js`, start_line: index + 1, end_line: index + 1 }])
+    ]
+    const [name, args] = commands[step]
+    return { type: 'function_call', name, arguments: JSON.stringify(args) }
+  }
+  if (scenario === 'command' && file === 'review' && step === 0) {
+    return { type: 'function_call', name: 'read_file', arguments: JSON.stringify({ path: `${fixtureDir}/review.js` }) }
+  }
+  if (scenario === 'tools' && file === 'shell' && step <= 8) {
+    return { type: 'shell_call', action: { commands: [
+      step === 0
+        ? 'if [ "${AI_REVIEWER_USAGE_ENDPOINT+x}" = x ]; then printf gh330-usage-present; else printf gh330-usage-absent; fi'
+        : 'printf gh330-shell-probe'
+    ] } }
+  }
+}
+
+async function model(data, chat) {
+  const message = chat
+    ? data.messages.filter(m => m.role === 'user').map(m => m.content).join('\n')
+    : typeof data.input === 'string' ? data.input : JSON.stringify(data.input)
+  const previous = states.get(data.previous_response_id)
+  const reviewPath = /Changes made to `probe330\/([a-z0-9-]+)\.js` for your review/.exec(message)
+  const file = previous?.file ?? reviewPath?.[1] ?? null
+  const step = previous ? previous.step + 1 : 0
+  const id = `resp_gh330_${++serial}`
+  const tools = (data.tools ?? []).length
+  const tool = toolFor(file, step)
+  const isError = ['metadata', 'full'].includes(scenario) &&
+    !file && /probe330\/failure\.js/.test(message) && !message.includes('probe330/review.js')
+  append('model.jsonl', {
+    kind: 'request', id, chat, model: data.model, file, step, tools,
+    type: tool?.name ?? tool?.type ?? null, injectedError: isError,
+    shellClean: message.includes('gh330-usage-absent'),
+    headSourceRead: step > 0 && message.includes(sourceProbe)
+  })
+  await hold(file)
+  if (isError) return [429, { error: { type: 'rate_limit_error', message: `${modelProbe} ${token}` } }]
+  const text = file
+    ? (/^pad-/.test(file) ? 'LGTM!' : `2-2:\n[severity: major]\n[GH330-${file}] ${modelProbe} Verify the fixture rounding boundary.\n---`)
+    : `${modelProbe} Synthetic receipt calculation summary.`
+  if (chat) return [200, {
+    id, object: 'chat.completion', created: 1, model: data.model,
+    choices: [{ index: 0, message: { role: 'assistant', content: text }, finish_reason: 'stop' }],
+    usage: { prompt_tokens: 70, completion_tokens: 12, total_tokens: 82 }
+  }]
+  states.set(id, { file, step })
+  const output = tool
+    ? [{ ...tool, id: `tool_${serial}`, call_id: `call_${serial}`, status: 'completed' }]
+    : [{ id: `msg_${serial}`, type: 'message', role: 'assistant', status: 'completed',
+         content: [{ type: 'output_text', text, annotations: [] }] }]
+  return [200, {
+    id, model: data.model, object: 'response', created_at: 1, status: 'completed', output,
+    usage: { input_tokens: 70, output_tokens: 12, total_tokens: 82 }
+  }]
+}
+
+const inventory = new Map()
+const server = createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://127.0.0.1')
+    if (req.method === 'GET' && url.pathname === '/inventory') {
+      res.setHeader('content-type', 'application/json')
+      res.end(JSON.stringify([...inventory].map(([key, entry]) => ({ key, ...entry }))))
+      return
+    }
+    if (req.method === 'GET' && url.pathname.startsWith('/object/')) {
+      const entry = inventory.get(decodeURIComponent(url.pathname.slice(8)))
+      if (!entry) { res.writeHead(404).end(); return }
+      res.end(readFileSync(join(storage, entry.file)))
+      return
+    }
+    const chunks = []
+    for await (const chunk of req) chunks.push(chunk)
+    const body = Buffer.concat(chunks)
+    if (url.pathname === usagePath) {
+      const { events } = JSON.parse(body)
+      append('usage.jsonl', { events: events.map(e => ({
+        eventId: e.eventId, model: e.model, inputTokens: e.inputTokens, outputTokens: e.outputTokens
+      })) })
+      res.writeHead(scenario === 'usage-failure' ? 503 : 204).end()
+      return
+    }
+    if (req.method === 'PUT' && url.pathname.includes('/issue-330/')) {
+      const key = decodeURIComponent(url.pathname)
+      const file = `object-${readdirSync(storage).length}`
+      writeFileSync(join(storage, file), body, { mode: 0o600 })
+      inventory.set(key, { file, encoding: req.headers['content-encoding'] ?? null })
+      res.writeHead(200).end()
+      return
+    }
+    const chat = url.pathname === '/v1/chat/completions'
+    if (!chat && url.pathname !== '/v1/responses') { res.writeHead(404).end(); return }
+    const [status, result] = await model(JSON.parse(body), chat)
+    res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(result))
+  } catch (error) {
+    console.error(error.message)
+    res.writeHead(500, { 'content-type': 'application/json' }).end('{"error":{"message":"Fixture service failed"}}')
+  }
+})
+server.listen(8730, '127.0.0.1', () => writeFileSync(join(dir, 'ready'), 'ready'))
