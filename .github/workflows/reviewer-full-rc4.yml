@@ -1,0 +1,46 @@
+name: Reviewer full rc.4 platform checks
+
+on:
+  push:
+    branches: [test/ai-reviewer-full-rc4]
+    paths:
+      - '.github/workflows/reviewer-full-rc4.yml'
+      - 'functional-tests/full-rc4/lint-probe.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/create-github-app-token@v1
+        id: reviewer-token
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ai-reviewer
+      - uses: actions/checkout@v4
+        with:
+          repository: CodesSentinels/ai-reviewer
+          ref: 478943c50eef8c1ae7bec3f09318421084bc4944
+          token: ${{ steps.reviewer-token.outputs.token }}
+          persist-credentials: false
+          path: reviewer
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run the pinned lint-only bundle with actual linters
+        run: bash functional-tests/full-rc4/lint-probe.sh "$GITHUB_WORKSPACE/reviewer" "$RUNNER_TEMP/lint-report.json"
+      - uses: actions/upload-artifact@v4
+        if: success() || failure()
+        with:
+          name: lint-report-rc4
+          path: ${{ runner.temp }}/lint-report.json
+          if-no-files-found: warn

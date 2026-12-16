@@ -1,0 +1,77 @@
+id	platform	status	mode	revision	link	details
+FT-001	github	pass	workflow-and-metadata	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	测试仓库、完整 rc.4 SHA 和首次 checkout 的脱敏工件一致
+FT-002	github	pass	workflow-and-metadata	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	测试仓库、完整 rc.4 SHA 和首次 checkout 的脱敏工件一致
+FT-003	github	pass	workflow-and-metadata	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	测试仓库、完整 rc.4 SHA 和首次 checkout 的脱敏工件一致
+FT-004	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	#395 的 opened 事件启动 Node 24 reviewer、从 base 审查并发布一条摘要
+FT-010	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	#395 的 opened 事件启动 Node 24 reviewer、从 base 审查并发布一条摘要
+FT-013	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	#395 的 opened 事件启动 Node 24 reviewer、从 base 审查并发布一条摘要
+FT-050	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	#395 的 opened 事件启动 Node 24 reviewer、从 base 审查并发布一条摘要
+FT-011	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	#395 只审新增 added.js，复用摘要 7763511312 并保存新 SHA
+FT-014	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	#395 只审新增 added.js，复用摘要 7763511312 并保存新 SHA
+FT-051	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	#395 只审新增 added.js，复用摘要 7763511312 并保存新 SHA
+FT-052	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	#395 只审新增 added.js，复用摘要 7763511312 并保存新 SHA
+FT-079	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	#395 只审新增 added.js，复用摘要 7763511312 并保存新 SHA
+FT-055	github	failed	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749504807	#395 的相同 finding ID 发布两次，旧评论仍未解决
+FT-260	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19027760260	!49 的真实 MR 事件分发 pr_opened
+FT-010	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19027760260	!49 的真实审查 job 从 base 运行并写入唯一摘要 4497451372 和 HEAD
+FT-013	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19027760260	!49 的真实审查 job 从 base 运行并写入唯一摘要 4497451372 和 HEAD
+FT-050	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19027760260	!49 的真实审查 job 从 base 运行并写入唯一摘要 4497451372 和 HEAD
+FT-052	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19027760260	!49 的真实审查 job 从 base 运行并写入唯一摘要 4497451372 和 HEAD
+A1	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	#395 打开后自动生成摘要与固定行评
+A2	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	摘要原地更新，新增部分进入增量审查，bot 身份及退出码通过
+A3	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	摘要原地更新，新增部分进入增量审查，bot 身份及退出码通过
+A7	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	摘要原地更新，新增部分进入增量审查，bot 身份及退出码通过
+A9	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	摘要原地更新，新增部分进入增量审查，bot 身份及退出码通过
+A1	gitlab	pass	existing-e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19026294144	同一 SHA 的 !45 已验证真实模型、唯一摘要和两条行评；本轮 !49 另证自动触发
+A7	gitlab	partial	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19027760260	!49 gitlab.com 自动审查成功且机器人摘要已落地；待补命令/重试证据
+A9	gitlab	partial	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19027760260	!49 gitlab.com 自动审查成功且机器人摘要已落地；待补命令/重试证据
+A14	github	pass	specified-simulation	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/issues/330#issuecomment-7763217467	#330 明确以模拟环境验收，478943c 的四组 67 个用例通过
+B24	github	pass	specified-simulation	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/issues/330#issuecomment-7763217467	#330 明确以模拟环境验收，478943c 的四组 67 个用例通过
+B25	github	pass	specified-simulation	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/issues/330#issuecomment-7763217467	#330 明确以模拟环境验收，478943c 的四组 67 个用例通过
+B26	github	pass	specified-simulation	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/issues/330#issuecomment-7763217467	#330 明确以模拟环境验收，478943c 的四组 67 个用例通过
+A14	gitlab	pass	specified-simulation	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/issues/330#issuecomment-7763217467	#330 明确以模拟环境验收，478943c 的四组 67 个用例通过
+B24	gitlab	pass	specified-simulation	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/issues/330#issuecomment-7763217467	#330 明确以模拟环境验收，478943c 的四组 67 个用例通过
+B25	gitlab	pass	specified-simulation	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/issues/330#issuecomment-7763217467	#330 明确以模拟环境验收，478943c 的四组 67 个用例通过
+B26	gitlab	pass	specified-simulation	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/issues/330#issuecomment-7763217467	#330 明确以模拟环境验收，478943c 的四组 67 个用例通过
+B1	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	断言基线过滤、旧模型及零 OSS 请求；工件 revision 为 478943c
+B7	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	断言基线过滤、旧模型及零 OSS 请求；工件 revision 为 478943c
+B10	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	断言基线过滤、旧模型及零 OSS 请求；工件 revision 为 478943c
+B2	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49756579084	#398 模型桩触发三种只读工具和超过八轮执行
+B3	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49756610538	#401 在隔离 Runner 完成 shell 预算回退与 Job Summary 用量成本
+B16	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49756610538	#401 在隔离 Runner 完成 shell 预算回退与 Job Summary 用量成本
+B15	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49756610538	#401 验证 URL 不在模型 shell 环境及完整日志中
+B4	github	failed	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749504807	两条 GitHub 行评写入相同 finding ID；原始标记与隐藏 HTML 检查通过
+B8	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49756672837	重量模型错误入口失败；轻量见 49756647393，成功切换见 49756610538
+B9	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49756665521	#407 通过真实 Router 适配层和本地模型服务完成审查
+B12	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49756648608	#406 托管 Runner 未允许录制时零请求及对象
+B14	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49756639451	失败上报 503 只警告；启用成功见 49756610538，关闭见 49749281985
+B17	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	每次发布一个预期新增发现，再更新唯一摘要。跨版本同 finding 重复另记 B4
+B18	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49756588563	#399 实际自动审查与 OSS 协议桩检查 metadata 内容边界
+B19	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49756617854	#403 实际自动审查及 OSS 协议桩的 full 快照、错误回显脱敏检查
+B21	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49756672555	#408 仅目标配置读取返回 503；审查完成，零 OSS 请求
+B22	github	partial	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49756705885	OSS 403 验收完成，超时运行 49756727398 待收集
+QA-01	local	pass	clean-checkout	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756145216	本地 npm ci、build、Jest 4120 通过 14 跳过；链接为同 SHA 的独立 CI
+QA-01	github	pass	ci	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756145216	上游原生 test 工作流通过且 headSha 与 rc.4 标签一致
+QA-02	local	pass	committed-bundle	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49747107810	本地 dist-fresh 三个入口均为 f99e8ba7；链接为同 SHA 的 CI 门禁
+QA-02	github	pass	ci	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49747107810	上游 dist-fresh 三个 bundle 通过
+QA-03	local	pass	committed-bundle	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49747107810	本地编译后 ran smoke；git checkout 的 mtime 初次误判，确认 SOURCE_SHA 后仅校正临时副本 mtime，原始字节未改
+QA-04	local	pass	clean-build	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49747107810	本地三个 bundle 重新构建，除 SOURCE_SHA 外与发布版本字节一致；基于生成 stats 的 16 项许可证测试全部通过
+QA-05	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19027760260	公网 job 验证 10 个产物文件的 SHA256SUMS 并打印 478943c 版本
+EV-01	local	pass	clean-checkout	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	干净安装、类型检查、264 项全过；链接为同 SHA 的独立 CI
+EV-01	github	pass	ci	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	评测 check job 完成安装、类型检查和单元套件
+EV-02	local	pass	clean-checkout	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	本地 harness:typecheck 通过
+EV-03	local	pass	synthetic-e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	本地 mock-v1 8/8 完成，写出 summary、scores、report 和运行记录
+EV-03	github	pass	synthetic-e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	上游 evals 的 run job 用 fixtures/mock 完成回放并上传工件
+EV-04	local	partial	automated-integration	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	real-replay 及参数切换有套件证据；尚未做本轮真实模型回放
+EV-05	local	partial	integration-and-cli	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	数据集 8 样本重复同步成功；预算、导入和去重有自动套件
+EV-06	local	partial	integration-and-cli	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	真实 git 快照和组装有测试；CLI 校验 30 快照、21 记录、13 标注，0 错误和告警
+EV-07	local	partial	synthetic-e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	回放已生成确定性得分；真实模型 judge 尚未复测
+EV-08	local	partial	synthetic-e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	回放生成 Markdown 和 JSON 基线报告；Studio 配对与下载待操作
+EV-09	local	partial	automated-integration	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	Queue、Studio 路由及写回的集成单测通过；人工标注流程待操作
+EV-10	local	partial	automated-integration	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	autolabel 和 feedback-queue 自动测试通过；真实 judges 尚待外部验证
+EV-11	local	partial	integration-and-cli	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	CLI mock 采集 8 条、一个模拟来源按预期失败；真实反应采集和趋势交互待测
+EV-12	local	partial	automated-integration	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	对应 records、usage-queue、balance、gateway、mastra 自动测试通过，真实部署/交互分开取证
+EV-13	local	partial	automated-integration	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	对应 records、usage-queue、balance、gateway、mastra 自动测试通过，真实部署/交互分开取证
+EV-14	local	partial	automated-integration	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	对应 records、usage-queue、balance、gateway、mastra 自动测试通过，真实部署/交互分开取证
+EV-15	local	partial	automated-integration	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756154608	对应 records、usage-queue、balance、gateway、mastra 自动测试通过，真实部署/交互分开取证
+EV-16	local	partial	automated-integration	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/actions/runs/49756145216	记录校验、fetch、OSS 及清理自动测试通过；实际留存策略仅在隔离数据上验收

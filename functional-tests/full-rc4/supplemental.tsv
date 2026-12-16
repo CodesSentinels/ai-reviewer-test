@@ -1,0 +1,62 @@
+id	area	title	platforms
+A1	#330	自动审查生成摘要及行评	github,gitlab
+A2	#330	摘要唯一且原地更新	github,gitlab
+A3	#330	增量只审新增变化	github,gitlab
+A4	#330	help 命令回复	github,gitlab
+A5	#330	同一命令事件重复投递只回复一次	github,gitlab
+A6	#330	只读且非作者的账号不能触发受限命令	github,gitlab
+A7	#330	机器人识别自己的摘要及评论	github,gitlab
+A8	#330	评论触发审查读取当前 HEAD	github,gitlab
+A9	#330	日志和退出码符合事件预期	github,gitlab
+A10	#330	连续 H1、H2、H3 推送后的最终状态	github,gitlab
+A11	#330	旧任务晚完成不能回写状态	github,gitlab
+A12	#330	同 HEAD 命令和自动审查并发	github,gitlab
+A13	#330	计算中取消后重跑同 HEAD	github,gitlab
+A14	#330	行评及兜底都失败时维护待补记录	github,gitlab
+B1	#330	默认排除 Markdown 和测试文件	github,gitlab
+B2	#330	只读工具超过原轮数限制	github,gitlab
+B3	#330	shell 耗尽预算后请求无工具结论	github
+B4	#330	finding ID 对页面隐藏且同一发现只发布一次	github,gitlab
+B5	#330	目标分支合入时退回全量审查	github,gitlab
+B6	#330	GitLab 提交顺序与增量起点	gitlab
+B7	#330	模型变量未设置时沿用旧输入	github,gitlab
+B8	#330	模型变量切换、非法变量 fail closed	github,gitlab
+B9	#330	Mastra Model Router 发布审查并记录 token	github,gitlab
+B10	#330	录制默认关闭	github,gitlab
+B11	#330	快照记录写入 OSS 和大对象 multipart	github,gitlab
+B12	#330	GitHub 托管 Runner 录制 opt-in	github
+B13	#330	仓库配置 off 停写、无效值告警	github,gitlab
+B14	#330	用量上报成功、关闭及失败降级	github,gitlab
+B15	#330	用量端点不出现在 shell 环境及日志中	github,gitlab
+B16	#330	GitHub Job Summary 显示用量和成本	github
+B17	#330	写调用顺序和去重	github,gitlab
+B18	#330	metadata 数据边界	github,gitlab
+B19	#330	full 源码快照和密钥脱敏	github,gitlab
+B20	#330	目标分支关闭录制，PR 不能覆盖	github,gitlab
+B21	#330	读取目标配置服务失败时不录制	github,gitlab
+B22	#330	OSS 拒写及超时不影响审查	github,gitlab
+B23	#330	评论触发审查不录制	github,gitlab
+B24	#330	部分文件失败进入待补，全失败保留重试	github,gitlab
+B25	#330	新 HEAD 成功后清理旧任务作废提示	github,gitlab
+B26	#330	命令审查被作废时回复如实	github,gitlab
+QA-01	工程门禁	根包干净安装、编译和单元及集成套件	local,github
+QA-02	工程门禁	三个 rc.4 bundle 的源码和产物一致性	local,github
+QA-03	工程门禁	三个 bundle 启动及 GitLab MR/Note API-only 冒烟	local
+QA-04	工程门禁	bundle 许可证及 lint-only 发布边界	local
+QA-05	工程门禁	发布产物仓库和线上审查版本一致	gitlab
+EV-01	evals	干净安装、类型检查、单元及集成测试	local,github
+EV-02	evals	录制适配层类型检查	local
+EV-03	evals	模拟数据集 CLI 回放、结果与报告	github,local
+EV-04	evals	真实 review 核心回放与模型参数覆盖	local
+EV-05	evals	数据集导入、同步、去重、预算控制	local
+EV-06	evals	从 Git 生成快照和运行记录、契约与数据边界	local
+EV-07	evals	确定性 scorer、LLM judge、规则选择	local
+EV-08	evals	评测/配对对比报告、Studio 查看及下载	local
+EV-09	evals	Review Queue 构建、人工标注、一致率与写回	local
+EV-10	evals	自动标注和开发者反馈转人工审阅条目	local
+EV-11	evals	开发者反馈采集、自动采集、每周趋势	local
+EV-12	evals	记录详情、快照列表、排序、同步监控和数据集页面	local
+EV-13	evals	OSS 记录同步、消费、幂等、立即同步和回退	local
+EV-14	evals	余额监控、用量接入、异步队列及账单导入	local
+EV-15	evals	Mastra 实验库与 Studio 实验	local
+EV-16	evals	记录 CLI 下载、检查、清理和渲染	local
