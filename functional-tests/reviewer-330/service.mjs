@@ -87,7 +87,7 @@ async function model(data, chat) {
   const tools = (data.tools ?? []).length
   const tool = toolFor(file, step)
   const isError = ['metadata', 'full'].includes(scenario) &&
-    !file && /probe330\/failure\.js/.test(message) && !message.includes('probe330/review.js')
+    file === 'failure'
   append('model.jsonl', {
     kind: 'request', id, chat, model: data.model, file, step, tools,
     type: tool?.name ?? tool?.type ?? null, injectedError: isError,
@@ -119,6 +119,11 @@ const inventory = new Map()
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://127.0.0.1')
+    if (req.method === 'GET' && url.pathname === '/github-config-failure') {
+      res.writeHead(503, { 'content-type': 'application/json' })
+        .end('{"message":"GH330 simulated target configuration service failure"}')
+      return
+    }
     if (req.method === 'GET' && url.pathname === '/inventory') {
       res.setHeader('content-type', 'application/json')
       res.end(JSON.stringify([...inventory].map(([key, entry]) => ({ key, ...entry }))))
