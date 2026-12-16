@@ -34,6 +34,7 @@ const recording = !noConfigCases.has(scenario) && !['bad-light', 'bad-heavy', 'r
 const env = {
   ...process.env,
   NODE_OPTIONS: `--require=${resolve('functional-tests/reviewer-330/observe.cjs')}`,
+  GITHUB_API_URL: 'http://127.0.0.1:8730/github',
   OPENAI_API_KEY: token,
   PROBE_MODEL_KEY: token,
   AI_REVIEWER_LIGHT_MODEL: scenario === 'core' ? '' : scenario === 'bad-light' ? '{' : model('light'),

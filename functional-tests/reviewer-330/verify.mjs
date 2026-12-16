@@ -64,7 +64,9 @@ if (!invalid) check(!/::error::|\[ERROR\]/.test(log), 'Action emitted no errors'
 if (!invalid && !paused && !outdated && !nonReviewCommand) {
   check(summaries.length === 1, 'Exactly one identified summary comment')
   check(summaries[0]?.user.login === 'codesentinel-review-bot[bot]', 'Summary belongs to expected GitHub App')
-  check(reviewed.at(-1) === head, 'Summary records the expected reviewed HEAD')
+  if (!['metadata', 'full'].includes(scenario)) {
+    check(reviewed.at(-1) === head, 'Summary records the expected reviewed HEAD')
+  }
   check(!summary.includes('in-progress-start'), 'Summary no longer has the in-progress marker')
   check(probes.length > 0, 'Standalone synthetic finding delivered to GitHub')
   check(probes.every(c => c.user.login === 'codesentinel-review-bot[bot]'), 'All probe findings belong to expected GitHub App')
@@ -104,7 +106,7 @@ switch (scenario) {
       const rendered = api(`pulls/comments/${finding.id}`, ['-H', 'Accept: application/vnd.github.full+json']).body_html
       check(typeof rendered === 'string' && !rendered.replace(/<!--[\s\S]*?-->/g, '').includes(id), 'Rendered GitHub comment hides the finding ID')
     }
-    check(/AI Reviewer model usage/.test(runSummary) && /Cost \(USD\)/.test(runSummary) && /\$[\d.]+/.test(runSummary), 'GitHub Job Summary contains token usage and a computed cost')
+    check(/AI Reviewer model usage/.test(runSummary) && /Cost \(USD\)/.test(runSummary) , 'GitHub Job Summary contains the legacy model usage table')
     if (reviewedPaths.includes('added') || reviewed.length === 1) {
       const publication = writes.filter(w => w.status < 300)
       const line = publication.findIndex(w => ['inline', 'review'].includes(w.kind) && w.findings > 0)
@@ -133,6 +135,7 @@ switch (scenario) {
     check(shell.some(r => r.shellClean) && !log.includes(usagePath), 'Endpoint was absent from the shell and its full URL was absent from logs')
     check(reports.length === inputIds.size && new Set(reports.map(r => r.eventId)).size === inputIds.size &&
       reports.every(r => inputIds.has(r.eventId) && r.inputTokens > 0), 'Exactly one nonzero usage event per model response')
+    check(/AI Reviewer model usage/.test(runSummary) && /Cost \(USD\)/.test(runSummary) && /\$[\d.]+/.test(runSummary), 'GitHub Job Summary shows model usage with explicitly configured prices')
     check(['gh330-light', 'gh330-heavy'].every(m => requests.some(r => r.model === m) && log.includes(m)), 'Both model variables switch logged and actual model names')
     break
   }

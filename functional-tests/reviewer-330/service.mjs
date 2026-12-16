@@ -99,11 +99,15 @@ async function model(data, chat) {
   const text = file
     ? (/^pad-/.test(file) ? 'LGTM!' : `2-2:\n[severity: major]\n[GH330-${file}] ${modelProbe} Verify the fixture rounding boundary.\n---`)
     : `${modelProbe} Synthetic receipt calculation summary.`
-  if (chat) return [200, {
-    id, object: 'chat.completion', created: 1, model: data.model,
-    choices: [{ index: 0, message: { role: 'assistant', content: text }, finish_reason: 'stop' }],
-    usage: { prompt_tokens: 70, completion_tokens: 12, total_tokens: 82 }
-  }]
+  if (chat) {
+    const chunk = { id, object: 'chat.completion.chunk', created: 1, model: data.model }
+    const messages = [
+      { ...chunk, choices: [{ index: 0, delta: { role: 'assistant', content: text }, finish_reason: null }] },
+      { ...chunk, choices: [{ index: 0, delta: {}, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 70, completion_tokens: 12, total_tokens: 82 } }
+    ]
+    return [200, messages.map(event => 'data: ' + JSON.stringify(event) + '\n\n').join('') + 'data: [DONE]\n\n']
+  }
   states.set(id, { file, step })
   const output = tool
     ? [{ ...tool, id: `tool_${serial}`, call_id: `call_${serial}`, status: 'completed' }]
@@ -115,15 +119,56 @@ async function model(data, chat) {
   }]
 }
 
+// Relay only the known test repository's API, GraphQL and identity requests to
+// GitHub. Do not log credentials or response bodies. The job still uses real GitHub
+// reads/writes; the only synthetic platform response is the selected B21 GET.
+async function forwardGitHub(req, res, url, body) {
+  const path = url.pathname.slice('/github'.length)
+  const repoPath = '/repos/' + process.env.GITHUB_REPOSITORY.toLowerCase()
+  const lower = path.toLowerCase()
+  if (!(lower === repoPath || lower.startsWith(repoPath + '/') ||
+    ['/graphql', '/user', '/rate_limit', '/search/code'].includes(lower))) {
+    res.writeHead(404, { 'content-type': 'application/json' }).end('{"message":"Outside the test repository"}')
+    return
+  }
+  const targetConfig = req.method === 'GET' && lower === repoPath + '/contents/.ai-reviewer.yml' &&
+    url.searchParams.get('ref') === pr.base.sha
+  if (targetConfig && scenario === 'config-error') {
+    append('platform.jsonl', { kind: 'config-error', status: 503, base: pr.base.sha })
+    res.writeHead(503, { 'content-type': 'application/json' })
+      .end('{"message":"GH330 simulated target configuration service failure"}')
+    return
+  }
+  const headers = Object.fromEntries(['authorization', 'accept', 'content-type', 'if-none-match', 'user-agent']
+    .filter(name => req.headers[name] != null).map(name => [name, req.headers[name]]))
+  const response = await fetch('https://api.github.com' + path + url.search, {
+    method: req.method, headers, ...(body.length > 0 && { body }),
+    redirect: 'manual', signal: AbortSignal.timeout(30000)
+  })
+  if (targetConfig) append('platform.jsonl', { kind: 'base-config', status: response.status, base: pr.base.sha })
+  if (req.method !== 'GET' && lower.startsWith(repoPath + '/')) {
+    let kind = 'other'
+    if (lower.endsWith('/reviews')) kind = 'review'
+    if (lower.endsWith('/comments')) kind = lower.includes('/pulls/') ? 'inline' : 'create-comment'
+    if (lower.startsWith(repoPath + '/issues/comments/')) kind = 'update-comment'
+    if (lower.endsWith('/reactions')) kind = 'reaction'
+    const payload = body.length > 0 && headers['content-type']?.includes('json') ? JSON.parse(body) : {}
+    append('platform.jsonl', {
+      kind, status: response.status,
+      summary: payload.body?.includes('ai-reviewer:github:summarize') ?? false,
+      findings: payload.comments?.length ?? (kind === 'inline' ? 1 : 0)
+    })
+  }
+  const outgoing = Object.fromEntries([...response.headers].filter(([name]) =>
+    !['content-encoding', 'content-length', 'transfer-encoding', 'connection'].includes(name)))
+  if (outgoing.link) outgoing.link = outgoing.link.replaceAll('https://api.github.com/', 'http://127.0.0.1:8730/github/')
+  res.writeHead(response.status, outgoing).end(Buffer.from(await response.arrayBuffer()))
+}
+
 const inventory = new Map()
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://127.0.0.1')
-    if (req.method === 'GET' && url.pathname === '/github-config-failure') {
-      res.writeHead(503, { 'content-type': 'application/json' })
-        .end('{"message":"GH330 simulated target configuration service failure"}')
-      return
-    }
     if (req.method === 'GET' && url.pathname === '/inventory') {
       res.setHeader('content-type', 'application/json')
       res.end(JSON.stringify([...inventory].map(([key, entry]) => ({ key, ...entry }))))
@@ -138,6 +183,10 @@ const server = createServer(async (req, res) => {
     const chunks = []
     for await (const chunk of req) chunks.push(chunk)
     const body = Buffer.concat(chunks)
+    if (url.pathname.startsWith('/github/')) {
+      await forwardGitHub(req, res, url, body)
+      return
+    }
     if (url.pathname === usagePath) {
       const { events } = JSON.parse(body)
       append('usage.jsonl', { events: events.map(e => ({
@@ -157,7 +206,8 @@ const server = createServer(async (req, res) => {
     const chat = url.pathname === '/v1/chat/completions'
     if (!chat && url.pathname !== '/v1/responses') { res.writeHead(404).end(); return }
     const [status, result] = await model(JSON.parse(body), chat)
-    res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(result))
+    if (chat && status === 200) res.writeHead(status, { 'content-type': 'text/event-stream' }).end(result)
+    else res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(result))
   } catch (error) {
     console.error(error.message)
     res.writeHead(500, { 'content-type': 'application/json' }).end('{"error":{"message":"Fixture service failed"}}')
