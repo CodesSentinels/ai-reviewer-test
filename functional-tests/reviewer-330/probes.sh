@@ -8,7 +8,7 @@ root_remote=$(git -C "$root" remote get-url origin)
 workspace=${GH330_PROBE_DIR:-"${TMPDIR:-/tmp}/reviewer-330-probes-$instance"}
 mkdir -p "$workspace"
 cd "$workspace"
-operation=${1:?Expected open, advance, merge-base, release or inspect}
+operation=${1:?Expected open, advance, merge-base, release, resume or inspect}
 case_name=${2:?Expected scenario name}
 shift 2
 case "$case_name" in
@@ -38,7 +38,8 @@ commit() {
 }
 case "$operation" in
   open)
-    git clone --quiet --single-branch --branch "$suite" "$root_remote" "$case_name"
+    git clone --quiet --single-branch --branch "$suite" "$root" "$case_name"
+    git -C "$case_name" remote set-url origin "$root_remote"
     cd "$case_name"
     if [[ "$base" != "$suite" ]]; then
       git switch -c "$base" >&2
