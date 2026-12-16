@@ -1,7 +1,7 @@
 name: Reviewer 330 GitHub
 
 on:
-  pull_request_target:
+  pull_request:
     branches: ['test/ai-reviewer-330-github', 'test/ai-reviewer-330-github-*']
     types: [opened, synchronize, reopened]
   pull_request_review_comment:
@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: reviewer-330-${{ github.event.pull_request.number }}-${{ github.event.comment.id || 'auto' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -27,9 +27,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
-      EVIDENCE: ${{ runner.temp }}/reviewer330
       REVIEWER: ${{ github.workspace }}/.reviewer
     steps:
+      - name: Set evidence directory
+        run: printf "EVIDENCE=%s/reviewer330\n" "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           ref: test/ai-reviewer-330-github
