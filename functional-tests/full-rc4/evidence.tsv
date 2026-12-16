@@ -6,11 +6,11 @@ FT-004	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.c
 FT-010	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	#395 的 opened 事件启动 Node 24 reviewer、从 base 审查并发布一条摘要
 FT-013	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	#395 的 opened 事件启动 Node 24 reviewer、从 base 审查并发布一条摘要
 FT-050	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	#395 的 opened 事件启动 Node 24 reviewer、从 base 审查并发布一条摘要
-FT-011	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	#395 只审新增 added.js，复用摘要 7763511312 并保存新 SHA
+FT-011	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49759979879	真实 synchronize 事件处理新增 resumed.mjs 文件并成功发布摘要
 FT-014	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	#395 只审新增 added.js，复用摘要 7763511312 并保存新 SHA
 FT-051	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	#395 只审新增 added.js，复用摘要 7763511312 并保存新 SHA
 FT-052	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	#395 只审新增 added.js，复用摘要 7763511312 并保存新 SHA
-FT-079	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	#395 只审新增 added.js，复用摘要 7763511312 并保存新 SHA
+FT-079	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49759979879	真实 synchronize 事件处理新增 resumed.mjs 文件并成功发布摘要
 FT-055	github	failed	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749504807	#395 的相同 finding ID 发布两次，旧评论仍未解决
 FT-260	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19027760260	!49 的真实 MR 事件分发 pr_opened
 FT-010	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19027760260	!49 的真实审查 job 从 base 运行并写入唯一摘要 4497451372 和 HEAD
@@ -110,7 +110,7 @@ FT-194	github	pass	real-tool-integration	478943c50eef8c1ae7bec3f09318421084bc494
 FT-197	github	pass	real-tool-integration	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49758364260	受控 fixture 由真实 ESLint、Biome、TypeScript 和 Prettier 扫描并返回结构化 finding
 A2	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497451372	原地更新唯一摘要，记入原 HEAD 与新增费用文件的 HEAD，已审记录沿用
 A3	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497451372	原地更新唯一摘要，记入原 HEAD 与新增费用文件的 HEAD，已审记录沿用
-FT-011	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497451372	原地更新唯一摘要，记入原 HEAD 与新增费用文件的 HEAD，已审记录沿用
+FT-011	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19029212934	真实 pr_synchronize 从最近已审提交开始，读取并处理新增 receipt-increment.mjs
 FT-014	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497451372	原地更新唯一摘要，记入原 HEAD 与新增费用文件的 HEAD，已审记录沿用
 FT-051	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497451372	原地更新唯一摘要，记入原 HEAD 与新增费用文件的 HEAD，已审记录沿用
 FT-261	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497451372	原地更新唯一摘要，记入原 HEAD 与新增费用文件的 HEAD，已审记录沿用
@@ -187,3 +187,22 @@ FT-293	gitlab	pass	run-log	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitl
 FT-294	gitlab	pass	run-log	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028510951	实际作业分准备、摘要、审查、发布；light 1 次、heavy 5 次
 FT-299	gitlab	pass	run-log	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028510951	实际作业分准备、摘要、审查、发布；light 1 次、heavy 5 次
 FT-298	gitlab	pass	run-log	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19029142392	重投相同 HEAD 在模型调用前以 EVENT-013 退出
+FT-205	github	pass	real-report-parser	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49766019398	固定 rc.4 的生产报告解析器读取真实工具报告，拒绝畸形结构、过滤非法 finding，并将 501 条截为 500 条
+FT-206	github	pass	real-report-parser	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49766019398	固定 rc.4 的生产报告解析器读取真实工具报告，拒绝畸形结构、过滤非法 finding，并将 501 条截为 500 条
+FT-207	github	pass	real-report-parser	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49766019398	固定 rc.4 的生产报告解析器读取真实工具报告，拒绝畸形结构、过滤非法 finding，并将 501 条截为 500 条
+FT-208	github	pass	real-report-parser	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49766019398	固定 rc.4 的生产报告解析器读取真实工具报告，拒绝畸形结构、过滤非法 finding，并将 501 条截为 500 条
+FT-209	github	pass	real-report-parser	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49766019398	固定 rc.4 的生产报告解析器读取真实工具报告，拒绝畸形结构、过滤非法 finding，并将 501 条截为 500 条
+FT-210	github	pass	real-report-parser	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49766019398	固定 rc.4 的生产报告解析器读取真实工具报告，拒绝畸形结构、过滤非法 finding，并将 501 条截为 500 条
+FT-120	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/pull/412#issuecomment-7766088920	机器人根据合成项目的实际收据函数回答顶层中文提问，引用正确字段
+FT-166	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/pull/412#issuecomment-7766088920	机器人根据合成项目的实际收据函数回答顶层中文提问，引用正确字段
+FT-120	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497926233	机器人收到顶层中文提问并结合合成 MR 的实际金额函数回答
+FT-166	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497926233	机器人收到顶层中文提问并结合合成 MR 的实际金额函数回答
+FT-266	gitlab	partial	local-pinned-bundle	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/tree/test/ai-reviewer-full-rc4/functional-tests/full-rc4	真实 rc.4 trigger bundle 在本地合成载荷下实际断言退出码和诊断；这组有效载荷验证尚待逐个对应真实 GitLab 作业
+FT-267	gitlab	partial	local-pinned-bundle	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/tree/test/ai-reviewer-full-rc4/functional-tests/full-rc4	真实 rc.4 trigger bundle 在本地合成载荷下实际断言退出码和诊断；这组有效载荷验证尚待逐个对应真实 GitLab 作业
+FT-268	gitlab	partial	local-pinned-bundle	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/tree/test/ai-reviewer-full-rc4/functional-tests/full-rc4	真实 rc.4 trigger bundle 在本地合成载荷下实际断言退出码和诊断；这组有效载荷验证尚待逐个对应真实 GitLab 作业
+FT-269	gitlab	partial	local-pinned-bundle	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/tree/test/ai-reviewer-full-rc4/functional-tests/full-rc4	真实 rc.4 trigger bundle 在本地合成载荷下实际断言退出码和诊断；这组有效载荷验证尚待逐个对应真实 GitLab 作业
+FT-270	gitlab	partial	local-pinned-bundle	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/tree/test/ai-reviewer-full-rc4/functional-tests/full-rc4	真实 rc.4 trigger bundle 在本地合成载荷下实际断言退出码和诊断；这组有效载荷验证尚待逐个对应真实 GitLab 作业
+FT-271	gitlab	partial	local-pinned-bundle	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/tree/test/ai-reviewer-full-rc4/functional-tests/full-rc4	真实 rc.4 trigger bundle 在本地合成载荷下实际断言退出码和诊断；这组有效载荷验证尚待逐个对应真实 GitLab 作业
+FT-272	gitlab	partial	local-pinned-bundle	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/tree/test/ai-reviewer-full-rc4/functional-tests/full-rc4	真实 rc.4 trigger bundle 在本地合成载荷下实际断言退出码和诊断；这组有效载荷验证尚待逐个对应真实 GitLab 作业
+FT-273	gitlab	partial	local-pinned-bundle	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/tree/test/ai-reviewer-full-rc4/functional-tests/full-rc4	真实 rc.4 trigger bundle 在本地合成载荷下实际断言退出码和诊断；这组有效载荷验证尚待逐个对应真实 GitLab 作业
+FT-079	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19029212934	真实 pr_synchronize 从最近已审提交开始，读取并处理新增 receipt-increment.mjs
