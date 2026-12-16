@@ -11,6 +11,19 @@ Reviewer 固定在 v0.3.0-rc.3（`1abc4304f86d54ff534089500a18720b3d01ab56`）�
 
 测试工作流仅接收本测试仓库内的 `test/330/` 探针。工作区只检出测试分支和固定 reviewer，探针文件通过 GitHub API 读取。模型和用量目标在 Runner 回环接口上运行。OSS 模拟服务使用独立对象前缀，保存并重新读取实际发送的对象字节。B11 连接真实 OSS，用现有写入凭据。运行结束发布脱敏断言和计数。测试项目内的 B3/B15 仅执行写死的 `printf` 和环境变量存在性判断，使用合成模型密钥。
 
+## 用 #333 的 develop 产物复测 B4
+
+`test/ai-reviewer-330-github-dist333` 仅用于固定 reviewer `478943c50eef8c1ae7bec3f09318421084bc4944` 的复测。使用独立的实例名和探针目录，等待每个 GitHub 任务完成后执行下一行。
+
+```bash
+export GH330_SUITE=test/ai-reviewer-330-github-dist333
+export GH330_REVIEWER_LABEL='develop 478943c'
+export GH330_INSTANCE=dist333-repeat
+bash functional-tests/reviewer-330/probes.sh open core
+bash functional-tests/reviewer-330/probes.sh advance core added
+bash functional-tests/reviewer-330/probes.sh advance core repeat
+```
+
 ## A 组
 
 | ID | 探针及操作 | 验收证据 |

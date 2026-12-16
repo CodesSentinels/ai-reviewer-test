@@ -59,6 +59,20 @@
 | B22 | ✅ | OSS 403 和请求超时都按预期告警，reviewer 退出码为 0，行评与摘要均发布，OSS 清单无对象。 [拒写](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49745505200) · [超时](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49747090934) |
 | B23 | ✅ | #372 在自动审查暂停期间由行级命令完成审查。录制已配置但日志显示命令事件不录制，零 OSS 写请求和零对象。旧探针的一条复合断言因预期 repo tree 日志未出现而失败；实际只读工具回显、HEAD 记录、平台发布和无写入日志均已核对。 [命令实测][command] |
 
+## B4 在 develop 478943c 上复测
+
+2026-12-16，使用 #333 重新打包的 GitHub reviewer `478943c50eef8c1ae7bec3f09318421084bc4944`，bundle 对应源码 `f99e8ba`。这是 develop 产物的独立实测。截至该轮，最新 RC 标签仍为 `v0.3.0-rc.3`。 [#333](https://github.com/CodesSentinels/ai-reviewer/pull/333) · [dist-fresh](https://github.com/CodesSentinels/ai-reviewer/actions/runs/49747107810)
+
+| 阶段 | 探针 HEAD | GitHub Actions | 结果 |
+|---|---|---|---|
+| 首次审查 | `70d31ba` | [49749281985](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985) | 创建摘要 `7763511312`，发布 `review.js` 第 2 行的发现 |
+| 普通增量 | `578c2ed` | [49749382543](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543) | 原地更新同一摘要，只发布 `added.js` 的发现 |
+| 改动原发现所在行 | `12cf360` | [49749504807](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749504807) | GitHub 再次收到 `f_ffc0b72fe4a86482`；B4 的去重断言失败，原始标记存在和页面隐藏标记两项通过 |
+
+两条评论的文件、原始行号、正文和 finding ID 完全一致。第三轮后，GitHub 将旧讨论标记为过期但仍未解决，REST 返回 `line: null` 和 `original_line: 2`。同位置去重依赖当前行号，内容去重则依赖正文中的代码标识符或建议 diff。这个自然语言探针没有这些特征。用相同正文和标记对去重函数做本地检查时，旧评论存在仍会保留新正文；给正文加入同一个行内代码标识符后，内容去重能识别重复。 [原评论](https://github.com/CodesSentinels/ai-reviewer-test/pull/395#discussion_r4942533568) · [重复评论](https://github.com/CodesSentinels/ai-reviewer-test/pull/395#discussion_r4942548170) · [位置去重代码](https://github.com/CodesSentinels/ai-reviewer/blob/478943c50eef8c1ae7bec3f09318421084bc4944/src/commenter.ts) · [内容去重代码](https://github.com/CodesSentinels/ai-reviewer/blob/478943c50eef8c1ae7bec3f09318421084bc4944/src/comment-dedupe.ts)
+
+**结论：B4 在 rc.3 与 develop `478943c` 均失败。**
+
 [core-clean]: https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49747566029
 [core-first]: https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49746110103
 [core-add]: https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49746663682

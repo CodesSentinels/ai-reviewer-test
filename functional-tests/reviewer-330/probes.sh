@@ -3,6 +3,7 @@ set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 suite=${GH330_SUITE:-test/ai-reviewer-330-github}
 repo=CodesSentinels/ai-reviewer-test
+reviewer_label=${GH330_REVIEWER_LABEL:-v0.3.0-rc.3}
 instance=${GH330_INSTANCE:-r11}
 root_remote=$(git -C "$root" remote get-url origin)
 workspace=${GH330_PROBE_DIR:-"${TMPDIR:-/tmp}/reviewer-330-probes-$instance"}
@@ -75,7 +76,7 @@ JS
         ;;
     esac
     title="GH330 $case_name"
-    body="GH330_BODY_79D25E. Automated v0.3.0-rc.3 release probe for CodesSentinels/ai-reviewer#330."
+    body="GH330_BODY_79D25E. Automated $reviewer_label release probe for CodesSentinels/ai-reviewer#330."
     if [[ "$case_name" == burst ]]; then title='GH330 H1'; fi
     if [[ "$case_name" == command || "$case_name" == stale ]]; then
       body+=$'\n\n<!-- codesentinel-review-state:start -->\nstate: paused\n<!-- codesentinel-review-state:end -->'
