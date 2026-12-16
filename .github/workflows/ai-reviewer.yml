@@ -43,7 +43,9 @@ jobs:
           owner: ${{ github.repository_owner }}
           repositories: ai-reviewer-test,ai-reviewer
       - uses: actions/checkout@v4
-        if: ${{ !startsWith(github.event.pull_request.head.ref, 'test/330/legacy/') }}
+        if: >-
+          ${{ !startsWith(github.event.pull_request.head.ref, 'test/330/legacy/') &&
+          github.event.pull_request.base.ref != 'test/ai-reviewer-330-github-dist333' }}
         with:
           repository: CodesSentinels/ai-reviewer
           # R11 / v0.3.0-rc.3, bundle SOURCE_SHA 4f8fe58.
@@ -52,10 +54,21 @@ jobs:
           token: ${{ steps.bot.outputs.token }}
           persist-credentials: false
       - uses: actions/checkout@v4
-        if: startsWith(github.event.pull_request.head.ref, 'test/330/legacy/')
+        if: >-
+          startsWith(github.event.pull_request.head.ref, 'test/330/legacy/') &&
+          github.event.pull_request.base.ref != 'test/ai-reviewer-330-github-dist333'
         with:
           repository: CodesSentinels/ai-reviewer
           ref: 2505fc127f25dd210b48a975b7b3ff6e8ef57ca0
+          path: .reviewer
+          token: ${{ steps.bot.outputs.token }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: github.event.pull_request.base.ref == 'test/ai-reviewer-330-github-dist333'
+        with:
+          repository: CodesSentinels/ai-reviewer
+          # Develop bundle from #333, SOURCE_SHA f99e8ba. B4 retest.
+          ref: 478943c50eef8c1ae7bec3f09318421084bc4944
           path: .reviewer
           token: ${{ steps.bot.outputs.token }}
           persist-credentials: false

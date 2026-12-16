@@ -233,7 +233,11 @@ const result = {
   attempt, event: process.env.GITHUB_EVENT_NAME,
   revision: execFileSync('git', ['-C', process.env.REVIEWER, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   summary: summaries.map(c => ({ id: c.id, updatedAt: c.updated_at })), reviewed,
-  comments: probes.map(c => ({ id: c.id, path: c.path, createdAt: c.created_at })),
+  comments: probes.map(c => ({
+    id: c.id, path: c.path, createdAt: c.created_at, originalCommit: c.original_commit_id,
+    originalLine: c.original_line, currentLine: c.line,
+    findingId: c.body.match(/<!-- ai-reviewer:github:finding:(f_[a-f0-9]{16}(?:_\d+)?) -->/)?.[1] ?? null
+  })),
   ossRequests: oss.length, objects: decoded.length, checks
 }
 writeFileSync(join(dir, 'result.json'), JSON.stringify(result, null, 2) + '\n')

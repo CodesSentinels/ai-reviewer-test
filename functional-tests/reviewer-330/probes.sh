@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root=$(git rev-parse --show-toplevel)
-suite=test/ai-reviewer-330-github
+suite=${GH330_SUITE:-test/ai-reviewer-330-github}
 repo=CodesSentinels/ai-reviewer-test
 instance=${GH330_INSTANCE:-r11}
 root_remote=$(git -C "$root" remote get-url origin)
