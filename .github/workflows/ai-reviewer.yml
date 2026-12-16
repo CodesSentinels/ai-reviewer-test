@@ -59,8 +59,16 @@ jobs:
           ref: 1abc4304f86d54ff534089500a18720b3d01ab56
           path: .github/ai-reviewer-action
           token: ${{ steps.bot-token.outputs.token }}
+      # R10 A14：job 内中间人代理（一次性 CA 只存在本 job 的 /tmp），只在第 1 次尝试拒绝含 [A14-P2] 的行评写入
+      - name: start fail-proxy (R10 A14)
+        run: |
+          bash .github/r330/gen-ca.sh
+          nohup node .github/r330/fail-proxy.mjs > /tmp/fail-proxy.out 2>&1 &
+          sleep 1; cat /tmp/fail-proxy.log
       - uses: ./.github/ai-reviewer-action
         env:
+          HTTPS_PROXY: http://127.0.0.1:8899
+          NODE_EXTRA_CA_CERTS: /tmp/r330-ca/ca.pem
           GITHUB_TOKEN: ${{ steps.bot-token.outputs.token }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           # R10（ai-reviewer#330 A10–A14）：模型变量，未设置时为空串，沿用下面的 openai_*_model。
@@ -81,3 +89,6 @@ jobs:
           enable_lint_tools: true
           enable_semgrep: true
           debug_resolve_inject_failures: "3"
+      - name: fail-proxy log (R10 A14)
+        if: always()
+        run: cat /tmp/fail-proxy.log || true
