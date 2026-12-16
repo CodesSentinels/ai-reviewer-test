@@ -52,11 +52,11 @@ jobs:
         with:
           node-version: "20"
       - uses: actions/checkout@v4
-      # R9 锁定 SHA（develop 上的 v0.3.0-rc.3，#324 finding 标记与 #322 回测，dist SOURCE_SHA 4f8fe58）
+      # R10 锁定 SHA（develop 上的 v0.3.0-rc.4，#330 回测修复 #332，dist SOURCE_SHA f99e8ba）
       - uses: actions/checkout@v4
         with:
           repository: CodesSentinels/ai-reviewer
-          ref: 1abc4304f86d54ff534089500a18720b3d01ab56
+          ref: 478943c50eef8c1ae7bec3f09318421084bc4944
           path: .github/ai-reviewer-action
           token: ${{ steps.bot-token.outputs.token }}
       - uses: ./.github/ai-reviewer-action
