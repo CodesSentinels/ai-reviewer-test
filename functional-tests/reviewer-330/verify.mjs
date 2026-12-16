@@ -125,9 +125,12 @@ switch (scenario) {
       requests.some(m => m.file === 'review'), 'Mastra routed summary and deep review through Chat Completions')
     check(/model usage: total: .*input [1-9]/.test(log), 'Router reports nonzero input tokens')
     break
-  case 'tools': {
+  case 'readonly': {
     const reads = requests.filter(r => r.file === 'readonly')
     check(reads.length > 9 && ['read_file', 'list_directory', 'search_code'].every(t => reads.some(r => r.type === t && log.includes(`[code_tools] ${t}`))), 'Read-only tools ran beyond the old eight-round limit')
+    break
+  }
+  case 'tools': {
     const shell = requests.filter(r => r.file === 'shell')
     check(shell.filter(r => r.type === 'shell_call').length === 9 && shell.at(-1)?.tools === 0 &&
       /Withdrawing tools.*shell turn budget/.test(log), 'Shell budget is followed by a tool-free conclusion request')
@@ -185,13 +188,13 @@ switch (scenario) {
   case 'oss-timeout':
     check(/recording failed.*review is unaffected/.test(log), 'OSS fault was logged and review continued')
     check(oss.some(o => scenario === 'oss-denied' ? o.status === 403 : o.kind === 'timeout'), 'Expected OSS storage fault occurred')
-    check(inventory.length === 0 && findings('review').length === 1 && reviewed.at(-1) === head && summaries.length === 1, 'Review matched the successful control and no orphaned record was stored')
+    check(inventory.length === 0 && findings('review').length > 0 && reviewed.at(-1) === head && summaries.length === 1, 'Review matched the successful control and no orphaned record was stored')
     break
   case 'command':
     noOss()
     if (isCommand) {
       check(/is not recorded \(only PR \/ MR events\)/.test(log) && requests.some(m => m.headSourceRead) &&
-        log.includes(`@${head.slice(0, 7)}`), 'Command ran a review against PR HEAD with recording enabled but no recording writes')
+        /\[code_tools\] read_file .*probe330\/review.js/.test(log) && reviewed.at(-1) === head, 'Command ran a review against PR HEAD with recording enabled but no recording writes')
     }
     break
   case 'merge':

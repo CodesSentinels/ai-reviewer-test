@@ -53,7 +53,7 @@ async function hold(file) {
 }
 
 function toolFor(file, step) {
-  if (scenario === 'tools' && file === 'readonly' && step < 10) {
+  if (scenario === 'readonly' && file === 'readonly' && step < 10) {
     const commands = [
       ['list_directory', { path: fixtureDir }],
       ['search_code', { query: 'formatPrice' }],

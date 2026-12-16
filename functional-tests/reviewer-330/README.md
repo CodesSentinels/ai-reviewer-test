@@ -35,7 +35,7 @@ Reviewer 固定在 v0.3.0-rc.3（`1abc4304f86d54ff534089500a18720b3d01ab56`）�
 | ID | 探针及操作 | 验收证据 |
 |---|---|---|
 | B1 | `core` | 三类文件路径跳过并记录原因 |
-| B2 | `tools` | `readonly.js` 连续超过 8 轮，日志涵盖 read_file、list_directory、search_code |
+| B2 | `readonly` | `readonly.js` 连续超过 8 轮，日志涵盖 read_file、list_directory、search_code |
 | B3 | `tools` | 9 次 shell 工具请求后，模型收到不带工具的结论请求，记录中的文件结束状态为 complete |
 | B4 | `core`，完成 A3 后执行 `advance core repeat` | 原始评论的稳定 finding ID 隐藏于 HTML 注释。模型重新评估同一行，已有评论 ID 保持且只出现一次 |
 | B5 | `merge`，首次审查后运行 `merge-base merge` | 先更新目标分支并合入 PR 头，再追加 PR 提交。日志显示因增量夹带目标分支提交改走全量，模型仍未审目标分支独有文件 |
@@ -49,7 +49,7 @@ Reviewer 固定在 v0.3.0-rc.3（`1abc4304f86d54ff534089500a18720b3d01ab56`）�
 | B13 | `optout`、`invalid-config` | 目标分支分别配置 `off` 和 `full`；前者停止写入，后者告警并上传 |
 | B14 | `core`、`tools`、`usage-failure` | 无端点不上报，有端点按响应计数。端点返回 503 只告警，审查正常 |
 | B15 | `tools` | shell 输出证明用量地址变量不存在，日志不含端点全地址 |
-| B16 | `core` | GitHub Job Summary 显示非零用量和金额 |
+| B16 | `tools` | GitHub Job Summary 使用模型变量中的显式单价，显示非零用量和金额 |
 | B17 | `core` 首次和增量 | 真实写调用中固定行评每次仅送达所需的数量，最终摘要在行评之后更新 |
 | B18 | `metadata` | 只有运行记录。全部解压检查对照源码、PR 正文、模型原文和模拟密钥，错误回显也不可泄漏 |
 | B19 | `full` | 同样的回显设置，运行记录与快照均可读，源码存在，模拟密钥不出现，错误中出现脱敏标记 |

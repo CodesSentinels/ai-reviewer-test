@@ -18,7 +18,7 @@ export const fixtureDir = 'probe330'
 export const holdCases = new Set(['burst', 'stale', 'overlap', 'cancel'])
 export const noConfigCases = new Set(['core', 'cancel', 'burst', 'stale', 'overlap', 'merge'])
 export const validCases = new Set([
-  ...noConfigCases, 'bad-light', 'bad-heavy', 'router', 'tools', 'usage-failure',
+  ...noConfigCases, 'bad-light', 'bad-heavy', 'router', 'readonly', 'tools', 'usage-failure',
   'metadata', 'full', 'large', 'hosted-off', 'invalid-config', 'optout',
   'config-error', 'oss-denied', 'oss-timeout', 'command'
 ])

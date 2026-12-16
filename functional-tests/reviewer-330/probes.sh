@@ -12,7 +12,7 @@ operation=${1:?Expected open, advance, merge-base, release, resume or inspect}
 case_name=${2:?Expected scenario name}
 shift 2
 case "$case_name" in
-  core|bad-light|bad-heavy|router|tools|usage-failure|metadata|full|large|hosted-off|invalid-config|optout|config-error|oss-denied|oss-timeout|command|merge|burst|stale|overlap|cancel) ;;
+  core|bad-light|bad-heavy|router|readonly|tools|usage-failure|metadata|full|large|hosted-off|invalid-config|optout|config-error|oss-denied|oss-timeout|command|merge|burst|stale|overlap|cancel) ;;
   *) echo "Unknown test scenario $case_name" >&2; exit 2 ;;
 esac
 branch="test/330/$case_name/$instance"
@@ -58,7 +58,8 @@ case "$operation" in
         printf 'export const fixture = 1\n' > probe330/filter.test.ts
         cp probe330/filter.test.ts probe330/__tests__/filter.ts
         ;;
-      tools) fixture readonly; fixture shell; printf '// support line\n%.0s' {1..7} >> probe330/readonly.js ;;
+      readonly) fixture readonly; printf '// support line\n%.0s' {1..7} >> probe330/readonly.js ;;
+      tools) fixture shell ;;
       metadata|full) fixture failure ;;
       optout) git rm .ai-reviewer.yml >&2 ;;
       large)
@@ -124,7 +125,7 @@ JS
     url=$(cat "$case_name.pr")
     number=${url##*/}
     gh pr view "$url" --json headRefOid,baseRefOid,author,body,url
-    gh api "repos/$repo/issues/$number/comments" --jq '.[] | {id, author: .user.login, updated_at, reviewed: ([.body | scan("[a-f0-9]{40}")] | unique)}'
+    gh api "repos/$repo/issues/$number/comments" --jq '.[] | {id, author: .user.login, updated_at, in_progress: (.body | contains("in-progress-start")), reviewed: ([.body | match("commit-ids-reviewed-start -->([\\s\\S]*?)<!-- ai-reviewer:github:commit-ids-reviewed-end").captures[0].string | scan("[a-f0-9]{40}")])}'
     gh api "repos/$repo/pulls/$number/comments" --jq '.[] | {id, path, author: .user.login, created_at}'
     ;;
   *) echo "Unknown operation $operation" >&2; exit 2 ;;
