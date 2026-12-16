@@ -51,7 +51,10 @@ const head = pr.head.sha
 const summary = summaries[0]?.body ?? ''
 const reviewed = summary.match(/<!-- ai-reviewer:github:commit-ids-reviewed-start -->([\s\S]*?)<!-- ai-reviewer:github:commit-ids-reviewed-end -->/)?.[1].match(/[a-f0-9]{40}/g) ?? []
 const invalid = scenario.startsWith('bad-')
-const paused = !isCommand && ['stale', 'command'].includes(scenario) && pr.body?.includes('state: paused')
+const canStartPaused = !isCommand && ['stale', 'command'].includes(scenario)
+// A re-run keeps the original event payload. The reviewer reads the current PR state.
+const currentBody = canStartPaused && attempt > 1 ? api(`pulls/${pr.number}`).body : pr.body
+const paused = canStartPaused && currentBody?.includes('state: paused')
 const outdated = isCommand && scenario === 'stale'
 const nonReviewCommand = isCommand && !['stale', 'command'].includes(scenario)
 const count = (label, expected) => check(parsed.filter(r => r.label === label).length === expected, `OSS inventory has ${expected} ${label} object(s)`)
