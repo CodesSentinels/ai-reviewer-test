@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { dir, scenario, attempt, token, usagePath, noConfigCases } from './shared.mjs'
 
@@ -57,4 +57,5 @@ for (const [name, value] of Object.entries(inputs)) env[`INPUT_${name.toUpperCas
 const result = spawnSync(process.execPath, [join(process.env.REVIEWER, 'dist/index.js')], { env, stdio: 'inherit' })
 if (result.error) throw result.error
 writeFileSync(join(dir, 'exit'), String(result.status))
-writeFileSync(join(dir, 'summary.md'), readFileSync(process.env.GITHUB_STEP_SUMMARY))
+const summary = process.env.GITHUB_STEP_SUMMARY
+writeFileSync(join(dir, 'summary.md'), existsSync(summary) ? readFileSync(summary) : '')
