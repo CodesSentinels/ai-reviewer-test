@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/reviewer-full-rc4.yml'
       - 'functional-tests/full-rc4/lint-probe.sh'
+      - 'functional-tests/full-rc4/semgrep-probe.mjs'
   workflow_dispatch:
 
 permissions:
@@ -44,3 +45,15 @@ jobs:
           name: lint-report-rc4
           path: ${{ runner.temp }}/lint-report.json
           if-no-files-found: warn
+      - name: Set up Python for Semgrep
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check default, enabled and custom Semgrep rules
+        run: |
+          npm ci --prefix reviewer
+          npm run build --prefix reviewer
+          cp functional-tests/full-rc4/semgrep-probe.mjs reviewer/lib/rc4-semgrep-probe.mjs
+          cd reviewer
+          ./node_modules/.bin/ncc build lib/rc4-semgrep-probe.mjs -o "$RUNNER_TEMP/rc4-semgrep"
+          node "$RUNNER_TEMP/rc4-semgrep/index.mjs"
