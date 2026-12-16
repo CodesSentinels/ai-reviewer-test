@@ -25,7 +25,7 @@ const inner = http.createServer((req, res) => {
   req.on('end', () => {
     const body = Buffer.concat(chunks)
     const path = req.url.split('?')[0]
-    const isCommentWrite = req.method === 'POST' && /\/pulls\/\d+\/(comments|reviews)$/.test(path)
+    const isCommentWrite = req.method === 'POST' && /\/(pulls\/\d+\/(comments|reviews)|issues\/\d+\/comments)$/.test(path)
     if (failing && isCommentWrite && body.toString('utf8').includes(FAIL_MARKER)) {
       log(`INJECT 422 ${req.method} ${path}`)
       res.writeHead(422, {'content-type': 'application/json'})
