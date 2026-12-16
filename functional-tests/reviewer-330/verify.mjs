@@ -215,6 +215,7 @@ switch (scenario) {
 }
 
 const result = {
+  harness: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   issue: 330, scenario, pr: pr.html_url, head, base: pr.base.sha,
   run: `https://github.com/${name}/actions/runs/${process.env.GITHUB_RUN_ID}`,
   attempt, event: process.env.GITHUB_EVENT_NAME, revision: '1abc4304f86d54ff534089500a18720b3d01ab56',
