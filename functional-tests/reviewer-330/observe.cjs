@@ -1,5 +1,7 @@
 const { appendFileSync, readFileSync, writeFileSync } = require('node:fs')
 const { join } = require('node:path')
+const http = require('node:http')
+const https = require('node:https')
 
 const dir = process.env.EVIDENCE
 const pr = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).pull_request
@@ -23,36 +25,77 @@ globalThis.fetch = async (input, init) => {
   }
 
   if (url.hostname !== 'api.github.com' || !path.startsWith(repoPath)) return original(input, init)
-  const config = method === 'GET' && path === `${repoPath}/contents/.ai-reviewer.yml` &&
-    url.searchParams.get('ref') === pr.base.sha
+  const config = isTargetConfig(url, method)
   if (config && scenario === 'config-error') {
     log('platform.jsonl', { kind: 'config-error', status: 503, base: pr.base.sha })
     return Response.json({ message: 'GH330 simulated target configuration service failure' }, { status: 503 })
   }
+  const response = await original(input, init)
+  if (config) log('platform.jsonl', { kind: 'base-config', status: response.status, base: pr.base.sha })
+  observeWrite(url, method, init?.body, response.status)
+  return response
+}
 
+function isTargetConfig(url, method) {
+  return method === 'GET' && url.pathname.toLowerCase() === repoPath + '/contents/.ai-reviewer.yml' &&
+    url.searchParams.get('ref') === pr.base.sha
+}
+
+function observeWrite(url, method, body, status) {
+  const path = url.pathname.toLowerCase()
   const matchesPr = ['pulls', 'issues'].some(kind => {
     const base = repoPath + '/' + kind + '/' + pr.number
     return path === base || path.startsWith(base + '/')
   })
-  const matchesComment = path.startsWith(repoPath + '/issues/comments/') &&
-    path.split('/').length === 7
-  const writing = method !== 'GET' && (matchesPr || matchesComment)
-  const response = await original(input, init)
-  if (config) log('platform.jsonl', { kind: 'base-config', status: response.status, base: pr.base.sha })
-  if (writing) {
-    let kind = 'other'
-    if (path.endsWith('/reviews')) kind = 'review'
-    if (path.endsWith('/comments')) kind = path.includes('/pulls/') ? 'inline' : 'create-comment'
-    if (matchesComment) kind = 'update-comment'
-    if (path.endsWith('/reactions')) kind = 'reaction'
-    const payload = typeof init?.body === 'string' ? JSON.parse(init.body) : {}
-    log('platform.jsonl', {
-      kind, status: response.status,
-      summary: typeof payload.body === 'string' && payload.body.includes('ai-reviewer:github:summarize'),
-      findings: payload.comments?.length ?? (kind === 'inline' ? 1 : 0)
-    })
+  const matchesComment = path.startsWith(repoPath + '/issues/comments/') && path.split('/').length === 7
+  if (method === 'GET' || !(matchesPr || matchesComment)) return
+  let kind = 'other'
+  if (path.endsWith('/reviews')) kind = 'review'
+  if (path.endsWith('/comments')) kind = path.includes('/pulls/') ? 'inline' : 'create-comment'
+  if (matchesComment) kind = 'update-comment'
+  if (path.endsWith('/reactions')) kind = 'reaction'
+  let payload = {}
+  if (body) {
+    try { payload = JSON.parse(body.toString()) } catch { /* Other API methods need no body evidence. */ }
   }
-  return response
+  log('platform.jsonl', {
+    kind, status,
+    summary: typeof payload.body === 'string' && payload.body.includes('ai-reviewer:github:summarize'),
+    findings: payload.comments?.length ?? (kind === 'inline' ? 1 : 0)
+  })
+}
+
+// Octokit's bundled node-fetch uses node:https. Capture only marked PR writes and
+// redirect only the target config GET in the fault scenario, without its headers.
+const request = https.request
+https.request = function (input, options, callback) {
+  const direct = typeof input === 'string' || input instanceof URL
+  const config = direct ? (typeof options === 'object' ? options : {}) : input
+  const url = direct ? new URL(input) : new URL(config.path ?? '/', 'https://' + (config.hostname ?? config.host))
+  const method = config.method ?? 'GET'
+  if (url.hostname !== 'api.github.com' || !url.pathname.toLowerCase().startsWith(repoPath)) {
+    return request.apply(this, arguments)
+  }
+  const targetConfig = isTargetConfig(url, method)
+  if (targetConfig && scenario === 'config-error') {
+    log('platform.jsonl', { kind: 'config-error', status: 503, base: pr.base.sha })
+    const listener = typeof options === 'function' ? options : callback
+    return http.request('http://127.0.0.1:8730/github-config-failure', listener)
+  }
+  const req = request.apply(this, arguments)
+  const chunks = []
+  for (const name of ['write', 'end']) {
+    const handler = req[name]
+    req[name] = function (chunk) {
+      if (typeof chunk === 'string' || Buffer.isBuffer(chunk)) chunks.push(Buffer.from(chunk))
+      return handler.apply(this, arguments)
+    }
+  }
+  req.on('response', res => {
+    if (targetConfig) log('platform.jsonl', { kind: 'base-config', status: res.statusCode, base: pr.base.sha })
+    observeWrite(url, method, Buffer.concat(chunks), res.statusCode)
+  })
+  return req
 }
 
 async function oss(input, init, url, method, local) {
@@ -68,7 +111,15 @@ async function oss(input, init, url, method, local) {
     return new Response('<Error><Code>AccessDenied</Code><Message>GH330 fixture</Message></Error>', { status: 403 })
   }
   if (scenario === 'oss-timeout') {
-    await new Promise(resolve => init.signal.addEventListener('abort', resolve, { once: true }))
+    // AbortSignal's deadline is unref'd. A real pending socket would keep Node alive.
+    const pendingSocket = setInterval(() => {}, 1000)
+    try {
+      if (!init.signal.aborted) {
+        await new Promise(resolve => init.signal.addEventListener('abort', resolve, { once: true }))
+      }
+    } finally {
+      clearInterval(pendingSocket)
+    }
     log('oss.jsonl', { kind: 'timeout', phase, label })
     throw init.signal.reason
   }
