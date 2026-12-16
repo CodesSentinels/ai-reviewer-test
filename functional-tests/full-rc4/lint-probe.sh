@@ -30,8 +30,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 const { results, toolSummaries } = JSON.parse(readFileSync(process.argv[2], 'utf8'))
 console.log(JSON.stringify({ results, toolSummaries }, null, 2))
-for (const tool of ['eslint', 'biome', 'tsc', 'prettier']) {
-  assert.ok(results.some(result => result.tool.toLowerCase() === tool), `Expected a real ${tool} finding`)
+for (const tool of ['ESLint', 'Biome', 'TypeScript', 'Prettier']) {
+  assert.ok(results.some(result => result.tool === tool), `Expected a real ${tool} finding`)
 }
+assert.ok(results.some(result => result.tool === 'TypeScript' && result.ruleId === 'TS2322'))
 assert.ok(results.every(result => !result.file.includes('..') && !result.file.startsWith('/')))
 JS
