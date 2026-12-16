@@ -1,6 +1,6 @@
 # ai-reviewer v0.3.0-rc.4 完整功能回归
 
-版本固定为 `478943c50eef8c1ae7bec3f09318421084bc4944`。真实平台范围为 GitHub 和公网 GitLab。evals、录制回放和打包独立验收。私有 GitLab 不在范围。
+版本固定为 `478943c50eef8c1ae7bec3f09318421084bc4944`。真实平台范围为 GitHub 和公网 GitLab。evals、录制回放和打包独立验收。自建 GitLab 实例不在本分支的用例清单中。公网 GitLab 的现有探针项目托管在 gitlab.com，可见性为 Private。
 
 ## 查进度
 
@@ -24,10 +24,20 @@ node functional-tests/full-rc4/coverage.mjs --json
 | GitHub 原生模型与工作流 | [PR #412](https://github.com/CodesSentinels/ai-reviewer-test/pull/412) |
 | GitHub 受控模型、权限与录制 | [原探针脚本](../reviewer-330/README.md)，固定目标分支 `test/ai-reviewer-330-github-dist333` |
 | 公网 GitLab 原生 MR | [MR !49](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49) |
-| lint-only 与实际 lint 工具 | 当前测试分支的 Reviewer full rc.4 platform checks 工作流 |
+| lint-only 与实际 lint 工具 | [CI 执行 ESLint、Biome、TypeScript、Prettier 和 Semgrep](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49761805467) |
 
 GitHub 评论类用例需要作者、Write、Triage、Read 或外部账号。GitLab 需要对应的平台角色。参与者只在独立探针 PR/MR 中操作。外部模型/录制环境的结果用脱敏的数据和链接取证。
 
 ## 已复现的发布阻塞
 
 B4 / FT-055 在 rc.4 仍然重复发布相同 finding ID。首次、普通增量和重复发现使用同一固定 SHA。 [B4 复测证据](../reviewer-330/RESULTS.md#b4-在-develop-478943c-上复测)
+
+
+## 当前验收状态
+
+- GitHub 的 #330 矩阵剩 A6 权限验证和已经复现的 B4 缺陷。A14 和其他指定模拟用例按 Issue 的验收方式记录。B25 在原生 PR 上验证了成功审查会删除旧作废提示。先前对 #419 的重跑已完成实际删除，旧验收器从初次事件读取过期的暂停状态而误报。[原生 B25 证据](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49759979879) · [验收器修正](https://github.com/CodesSentinels/ai-reviewer-test/commit/329fcb7f4e95a6d3c92be0ccd10fffb1ad4648f4)
+- 公网 GitLab 已在 !49 验证自动和增量审查、同一摘要原地更新、顶层和行级命令、重投去重和恢复后自动审查。仍待双账号权限、发布矩阵中独立模型配置与故障场景、完整功能清单中的剩余平台格。[真实 MR](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49) · [重复事件 job](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028497589)
+- 本地干净检出中，根包 4,120 通过、14 跳过，evals 264 通过。evals 的 Studio HTTP、fixtures/mock 回放与人工标注已取证，真实外部模型、OSS 和部分交互保留为局部验证。详见 `evidence.tsv` 的 mode 和 details。
+- A6 需要两个非探针作者账号，各发送一次 `@ai-reviewer review`。GitHub 账号只拥有 Read，GitLab 账号只拥有 Reporter。发送位置为 [GitHub PR #412](https://github.com/CodesSentinels/ai-reviewer-test/pull/412) 和 [GitLab MR !49](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49)。
+
+完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
