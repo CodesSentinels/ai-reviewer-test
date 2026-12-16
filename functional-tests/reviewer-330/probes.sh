@@ -12,7 +12,7 @@ operation=${1:?Expected open, advance, merge-base, release, resume or inspect}
 case_name=${2:?Expected scenario name}
 shift 2
 case "$case_name" in
-  core|bad-light|bad-heavy|router|readonly|tools|usage-failure|metadata|full|large|hosted-off|invalid-config|optout|config-error|oss-denied|oss-timeout|command|merge|burst|stale|overlap|cancel) ;;
+  core|legacy|bad-light|bad-heavy|router|readonly|tools|usage-failure|metadata|full|large|hosted-off|invalid-config|optout|config-error|oss-denied|oss-timeout|command|merge|burst|stale|overlap|cancel) ;;
   *) echo "Unknown test scenario $case_name" >&2; exit 2 ;;
 esac
 branch="test/330/$case_name/$instance"

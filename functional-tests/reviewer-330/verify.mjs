@@ -23,7 +23,8 @@ const name = process.env.GITHUB_REPOSITORY
 const api = (path, fields = []) => JSON.parse(execFileSync('gh', ['api', ...fields, `repos/${name}/${path}`], { encoding: 'utf8' }))
 const list = path => api(path, ['--paginate', '--slurp']).flat()
 const summaries = list(`issues/${pr.number}/comments?per_page=100`).filter(c =>
-  c.body.includes('ai-reviewer:github:summarize -->'))
+  c.body.includes('ai-reviewer:github:summarize -->') ||
+  (scenario === 'legacy' && c.body.includes('summarize by AI Reviewer -->')))
 const inline = list(`pulls/${pr.number}/comments?per_page=100`)
 const comments = isCommand ? list(`issues/${pr.number}/comments?per_page=100`) : []
 const probes = inline.filter(c => /\[GH330-[a-z0-9-]+\]/.test(c.body))
@@ -64,7 +65,7 @@ if (!invalid) check(!/::error::|\[ERROR\]/.test(log), 'Action emitted no errors'
 if (!invalid && !paused && !outdated && !nonReviewCommand) {
   check(summaries.length === 1, 'Exactly one identified summary comment')
   check(summaries[0]?.user.login === 'codesentinel-review-bot[bot]', 'Summary belongs to expected GitHub App')
-  if (!['metadata', 'full'].includes(scenario)) {
+  if (!['legacy', 'metadata', 'full'].includes(scenario)) {
     check(reviewed.at(-1) === head, 'Summary records the expected reviewed HEAD')
   }
   check(!summary.includes('in-progress-start'), 'Summary no longer has the in-progress marker')
@@ -74,6 +75,11 @@ if (!invalid && !paused && !outdated && !nonReviewCommand) {
 if (paused) check(/automation is paused/.test(log) && requests.length === 0, 'Automatic review paused before calling the model')
 
 switch (scenario) {
+  case 'legacy':
+    noOss()
+    check(reports.length === 0 && ['gpt-5.4-nano', 'gpt-5.4-mini'].every(m =>
+      requests.some(r => r.model === m)), 'v0.2.1 used the original input models without usage reporting or recording')
+    break
   case 'core': {
     noOss()
     check(!/run-record:/.test(log), 'Unset RUN_RECORD does not initialize or warn')
@@ -224,7 +230,8 @@ const result = {
   harness: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   issue: 330, scenario, pr: pr.html_url, head, base: pr.base.sha,
   run: `https://github.com/${name}/actions/runs/${process.env.GITHUB_RUN_ID}`,
-  attempt, event: process.env.GITHUB_EVENT_NAME, revision: '1abc4304f86d54ff534089500a18720b3d01ab56',
+  attempt, event: process.env.GITHUB_EVENT_NAME,
+  revision: execFileSync('git', ['-C', process.env.REVIEWER, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   summary: summaries.map(c => ({ id: c.id, updatedAt: c.updated_at })), reviewed,
   comments: probes.map(c => ({ id: c.id, path: c.path, createdAt: c.created_at })),
   ossRequests: oss.length, objects: decoded.length, checks

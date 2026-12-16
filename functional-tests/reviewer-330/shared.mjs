@@ -16,7 +16,7 @@ export const modelProbe = 'GH330_MODEL_F80D30'
 export const usagePath = '/usage/330-private-endpoint-c54a6'
 export const fixtureDir = 'probe330'
 export const holdCases = new Set(['burst', 'stale', 'overlap', 'cancel'])
-export const noConfigCases = new Set(['core', 'cancel', 'burst', 'stale', 'overlap', 'merge'])
+export const noConfigCases = new Set(['core', 'legacy', 'cancel', 'burst', 'stale', 'overlap', 'merge'])
 export const validCases = new Set([
   ...noConfigCases, 'bad-light', 'bad-heavy', 'router', 'readonly', 'tools', 'usage-failure',
   'metadata', 'full', 'large', 'hosted-off', 'invalid-config', 'optout',

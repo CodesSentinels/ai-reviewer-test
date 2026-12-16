@@ -25,6 +25,7 @@ const model = role => JSON.stringify({
   apiKeyRef: 'PROBE_MODEL_KEY',
   pricing: { input: 1, output: 2 }
 })
+const legacy = ['core', 'legacy'].includes(scenario)
 const cloud = scenario === 'large'
 if (cloud && (!process.env.CLOUD_OSS_PREFIX || !process.env.CLOUD_OSS_BUCKET ||
     !process.env.CLOUD_OSS_REGION || !process.env.CLOUD_OSS_ID || !process.env.CLOUD_OSS_SECRET)) {
@@ -37,8 +38,8 @@ const env = {
   GITHUB_API_URL: 'http://127.0.0.1:8730/github',
   OPENAI_API_KEY: token,
   PROBE_MODEL_KEY: token,
-  AI_REVIEWER_LIGHT_MODEL: scenario === 'core' ? '' : scenario === 'bad-light' ? '{' : model('light'),
-  AI_REVIEWER_HEAVY_MODEL: scenario === 'core' ? '' : scenario === 'bad-heavy' ? '{' : model('heavy'),
+  AI_REVIEWER_LIGHT_MODEL: legacy ? '' : scenario === 'bad-light' ? '{' : model('light'),
+  AI_REVIEWER_HEAVY_MODEL: legacy ? '' : scenario === 'bad-heavy' ? '{' : model('heavy'),
   AI_REVIEWER_USAGE_ENDPOINT: ['tools', 'usage-failure'].includes(scenario) ? `http://127.0.0.1:8730${usagePath}` : '',
   RUN_RECORD: recording ? (scenario === 'metadata' ? 'metadata' : 'full') : '',
   RUN_RECORD_STORE: 'oss',

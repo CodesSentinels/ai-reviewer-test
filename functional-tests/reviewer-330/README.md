@@ -58,4 +58,4 @@ Reviewer 固定在 v0.3.0-rc.3（`1abc4304f86d54ff534089500a18720b3d01ab56`）�
 | B22 | `oss-denied`、`oss-timeout`，和 `core` 关闭录制对照 | 分别以 403、请求 deadline 模拟 OSS 故障；审查成功、发布正常且存储无悬空记录 |
 | B23 | `command`，同 A8 | 采样率 1、托管许可开启及 full 录制配置均有效。命令触发实际审查，该次命令无 OSS 请求和对象 |
 
-基线前置检查包括三个 bundle 新鲜度、upstream 全量测试、测试库 main 固定 SHA 和 App scope。上游新增环境变量按配置名称及空值行为核对。GitLab 的产物、MR、Runner 与私有云发布状态引用 issue 的独立平台证据。
+基线前置检查包括三个 bundle 新鲜度、upstream 全量测试、测试库 main 固定 SHA 和 App scope。上游新增环境变量按配置名称及空值行为核对。GitHub 专项的 `legacy` 探针独立运行 v0.2.1，和 rc.3 的 `core` 空变量结果对照并分别记录 revision。GitLab 的产物、MR、Runner 与私有云发布状态引用 issue 的独立平台证据。
