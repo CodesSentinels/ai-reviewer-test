@@ -11,7 +11,7 @@ node functional-tests/full-rc4/coverage.mjs B4
 node functional-tests/full-rc4/coverage.mjs --json
 ```
 
-`legacy-catalog.tsv` 继承测试库 `191d00342441dc5f2f745dde7fa7d06d87744419` 上的 226 条 FT 用例定义，历史结论不带入。各 FT 的前置条件和夹具见[固定版本的用例目录](https://github.com/CodesSentinels/ai-reviewer-test/tree/191d00342441dc5f2f745dde7fa7d06d87744419/functional-tests/ai-reviewer-fixtures)。适用范围为 GitHub 198 格、公网 GitLab 223 格。GitLab 的替代场景以既有 GitLab 清单和实际能力为准。 `supplemental.tsv` 补上 #330 现有 A1–A14、B1–B26、工程门禁和 evals 入口。FT 与发布矩阵有重合，分别统计。
+`legacy-catalog.tsv` 继承测试库 `191d00342441dc5f2f745dde7fa7d06d87744419` 上的 226 条 FT 用例定义，历史结论不带入。各 FT 的前置条件和夹具见[固定版本的用例目录](https://github.com/CodesSentinels/ai-reviewer-test/tree/c58424f424405ef83d478b92d103a6e8df1bda8f/functional-tests/ai-reviewer-fixtures)。适用范围为 GitHub 198 格、公网 GitLab 223 格。GitLab 的替代场景以既有 GitLab 清单和实际能力为准。 `supplemental.tsv` 补上 #330 现有 A1–A14、B1–B26、工程门禁和 evals 入口。FT 与发布矩阵有重合，分别统计。
 
 `evidence.tsv` 按用例、平台保存本轮的状态、验证方式、完整 SHA、证据链接和可解释判定。CLI 拒绝重复、未知用例和跨版本证据。端到端、指定模拟验收、局部验证分开记账。完整矩阵的通过数以实际逐格证据为准。
 
@@ -35,6 +35,14 @@ bash functional-tests/full-rc4/command-probe.sh github CodesSentinels/ai-reviewe
 bash functional-tests/full-rc4/command-probe.sh gitlab 84620932 49
 ```
 
+Nuxt 测试项目在 Node 24 下用以下入口构建和启动。已在临时检出中验证首页返回 HTTP 200。
+
+```bash
+npm install --legacy-peer-deps --no-package-lock
+npm run build
+node .output/server/index.mjs
+```
+
 GitLab 事件解析可以用固定版 bundle 和合成载荷本地复现。该入口断言真实进程的退出码和诊断。
 
 ```bash
@@ -49,7 +57,7 @@ B4 / FT-055 在 rc.4 仍然重复发布相同 finding ID。首次、普通增量
 ## 当前验收状态
 
 - GitHub 的 #330 矩阵剩 A6 权限验证和已经复现的 B4 缺陷。A14 和其他指定模拟用例按 Issue 的验收方式记录。B25 在原生 PR 上验证了成功审查会删除旧作废提示。先前对 #419 的重跑已完成实际删除，旧验收器从初次事件读取过期的暂停状态而误报。[原生 B25 证据](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49759979879) · [验收器修正](https://github.com/CodesSentinels/ai-reviewer-test/commit/329fcb7f4e95a6d3c92be0ccd10fffb1ad4648f4)
-- 公网 GitLab 已在 !49 验证自动和增量审查、同一摘要原地更新、顶层和行级命令、重投去重和恢复后自动审查。同时验证了连续增量从最近已审 SHA 开始，close 和隔离分支的 merge 都跳过模型。仍待低权限账号和需要独立配置的模型、录制及故障场景。[真实 MR](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49) · [重复事件 job](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028497589)
+- 公网 GitLab 已在 !49 验证自动和增量审查、同一摘要原地更新、顶层和行级命令、重投去重和恢复后自动审查。同时验证了连续增量从最近已审 SHA 开始，默认过滤 Markdown 和测试文件，close 和隔离分支的 merge 都跳过模型。仍待低权限账号和需要独立配置的模型、录制及故障场景。[真实 MR](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49) · [重复事件 job](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028497589)
 - 本地干净检出中，根包 4,120 通过、14 跳过，evals 264 通过。evals 的 Studio HTTP、fixtures/mock 回放与人工标注已取证，真实外部模型、OSS 和部分交互保留为局部验证。详见 `evidence.tsv` 的 mode 和 details。
 - A6 需要两个非探针作者账号，各发送一次 `@ai-reviewer review`。GitHub 账号只拥有 Read，GitLab 账号只拥有 Reporter。发送位置为 [GitHub PR #412](https://github.com/CodesSentinels/ai-reviewer-test/pull/412) 和 [GitLab MR !49](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49)。
 

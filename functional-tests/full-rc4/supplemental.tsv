@@ -44,6 +44,7 @@ QA-02	工程门禁	三个 rc.4 bundle 的源码和产物一致性	local,github
 QA-03	工程门禁	三个 bundle 启动及 GitLab MR/Note API-only 冒烟	local
 QA-04	工程门禁	bundle 许可证及 lint-only 发布边界	local
 QA-05	工程门禁	发布产物仓库和线上审查版本一致	gitlab
+QA-06	工程门禁	Nuxt 测试项目构建与 HTTP 启动	local
 EV-01	evals	干净安装、类型检查、单元及集成测试	local,github
 EV-02	evals	录制适配层类型检查	local
 EV-03	evals	模拟数据集 CLI 回放、结果与报告	github,local
