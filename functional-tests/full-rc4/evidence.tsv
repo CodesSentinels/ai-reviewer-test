@@ -24,7 +24,7 @@ A7	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/C
 A9	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749382543	摘要原地更新，新增部分进入增量审查，bot 身份及退出码通过
 A1	gitlab	pass	existing-e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19026294144	同一 SHA 的 !45 已验证真实模型、唯一摘要和两条行评；本轮 !49 另证自动触发
 A7	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028450341	识别既有 Bot 摘要并原地更新；实际行评 webhook 明确忽略 Bot 自己的评论
-A9	gitlab	partial	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19027760260	!49 gitlab.com 自动审查成功且机器人摘要已落地；待补命令/重试证据
+A9	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028336703	!49 的手动全量 job 正常退出，Bot 返回 Full review finished；自动审查和增量退出同样成功
 A14	github	pass	specified-simulation	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/issues/330#issuecomment-7763217467	#330 明确以模拟环境验收，478943c 的四组 67 个用例通过
 B24	github	pass	specified-simulation	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/issues/330#issuecomment-7763217467	#330 明确以模拟环境验收，478943c 的四组 67 个用例通过
 B25	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49759979879	#412 新 HEAD 成功后删除作废提示 7764969035；#419 attempt 2 同样删除 7765009797，旧验收器误用原事件的暂停状态
@@ -160,9 +160,30 @@ FT-016	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.c
 FT-017	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497451372	唯一真实摘要包含 Walkthrough、Changes 表格和金额转换文件分组
 FT-012	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028053085	!49 reopen Webhook 识别为 pr_reopened；HEAD 已审，EVENT-013 去重
 FT-262	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028053085	!49 reopen Webhook 识别为 pr_reopened；HEAD 已审，EVENT-013 去重
-FT-263	gitlab	partial	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028052146	!49 close 作业正常退出且明确未调用模型，merge 对照待测
+FT-263	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19029312672	!50 合入专用目标分支，其 merge job 跳过模型；!49 close 作业 19028052146 同样跳过
 FT-053	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19029142392	重投同一 synchronize Webhook，日志确认 HEAD 91f24b2f 已审并以 EVENT-013 跳过
 FT-054	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19029142392	重投同一 synchronize Webhook，日志确认 HEAD 91f24b2f 已审并以 EVENT-013 跳过
 FT-275	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19029142392	重投同一 synchronize Webhook，日志确认 HEAD 91f24b2f 已审并以 EVENT-013 跳过
 FT-113	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497798486	真实 resolve 命令返回已解决四条 CodeSentinel 审查意见
 FT-283	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497663095	公网 GitLab 帮助回复显示平台对应术语和最低角色
+B6	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19029212934	连续增量中的上一轮 19028510951 从 33fb7835 审到 91f24b2f；最新 aea2261c 从最近已审的 91f24b2f 开始，只审 receipt-increment.mjs
+A8	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028267941	评论命令的真实 job 审查 MR HEAD 86f2c72a 上的新增文件；全量命令 job 19028336703 同样读取当时 MR HEAD 33fb7835
+FT-059	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028336703	暂停后有新 HEAD，实际 full review 从 base 跑到 33fb7835 并返回完成
+FT-108	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028265661	!49 pause 后正常 push 到 86f2c72a，日志明确跳过自动审查，作业成功退出
+FT-119	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497844049	未知英文命令返回支持的命令列表
+FT-124	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497847877	超过 512 字符的命令返回 INVALID_ARGS
+FT-125	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497850388	17 个参数超过上限 16，返回 INVALID_ARGS
+FT-126	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497853037	129 字符的单参数返回 INVALID_ARGS
+FT-127	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497858975	带管道分隔符的参数被拒绝并返回 INVALID_ARGS
+FT-119	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/pull/400#issuecomment-7765814637	未知英文命令返回支持的命令列表
+FT-124	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/pull/400#issuecomment-7765891988	超过 512 字符的命令返回 INVALID_ARGS
+FT-125	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/pull/400#issuecomment-7765892907	17 个参数超过上限 16，返回 INVALID_ARGS
+FT-126	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/pull/400#issuecomment-7765894486	129 字符的单参数返回 INVALID_ARGS
+FT-293	github	pass	run-log	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49759979879	实际 reviewer 阶段日志和 Model usage 显示 light 3 次、heavy 7 次
+FT-294	github	pass	run-log	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49759979879	实际 reviewer 阶段日志和 Model usage 显示 light 3 次、heavy 7 次
+FT-299	github	pass	run-log	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49759979879	实际 reviewer 阶段日志和 Model usage 显示 light 3 次、heavy 7 次
+FT-127	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/pull/400#issuecomment-7765941981	带管道分隔符的参数被拒绝并返回 INVALID_ARGS
+FT-293	gitlab	pass	run-log	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028510951	实际作业分准备、摘要、审查、发布；light 1 次、heavy 5 次
+FT-294	gitlab	pass	run-log	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028510951	实际作业分准备、摘要、审查、发布；light 1 次、heavy 5 次
+FT-299	gitlab	pass	run-log	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028510951	实际作业分准备、摘要、审查、发布；light 1 次、heavy 5 次
+FT-298	gitlab	pass	run-log	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19029142392	重投相同 HEAD 在模型调用前以 EVENT-013 退出

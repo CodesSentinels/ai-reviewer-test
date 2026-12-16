@@ -11,7 +11,7 @@ node functional-tests/full-rc4/coverage.mjs B4
 node functional-tests/full-rc4/coverage.mjs --json
 ```
 
-`legacy-catalog.tsv` 继承测试库 `191d00342441dc5f2f745dde7fa7d06d87744419` 上的 226 条 FT 用例定义，历史结论不带入。适用范围为 GitHub 198 格、公网 GitLab 223 格。GitLab 的替代场景以既有 GitLab 清单和实际能力为准。 `supplemental.tsv` 补上 #330 现有 A1–A14、B1–B26、工程门禁和 evals 入口。FT 与发布矩阵有重合，分别统计。
+`legacy-catalog.tsv` 继承测试库 `191d00342441dc5f2f745dde7fa7d06d87744419` 上的 226 条 FT 用例定义，历史结论不带入。各 FT 的前置条件和夹具见[固定版本的用例目录](https://github.com/CodesSentinels/ai-reviewer-test/tree/191d00342441dc5f2f745dde7fa7d06d87744419/functional-tests/ai-reviewer-fixtures)。适用范围为 GitHub 198 格、公网 GitLab 223 格。GitLab 的替代场景以既有 GitLab 清单和实际能力为准。 `supplemental.tsv` 补上 #330 现有 A1–A14、B1–B26、工程门禁和 evals 入口。FT 与发布矩阵有重合，分别统计。
 
 `evidence.tsv` 按用例、平台保存本轮的状态、验证方式、完整 SHA、证据链接和可解释判定。CLI 拒绝重复、未知用例和跨版本证据。端到端、指定模拟验收、局部验证分开记账。完整矩阵的通过数以实际逐格证据为准。
 
@@ -27,6 +27,13 @@ node functional-tests/full-rc4/coverage.mjs --json
 | lint-only 与实际 lint 工具 | [CI 执行 ESLint、Biome、TypeScript、Prettier 和 Semgrep](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49761805467) |
 
 GitHub 评论类用例需要作者、Write、Triage、Read 或外部账号。GitLab 需要对应的平台角色。参与者只在独立探针 PR/MR 中操作。外部模型/录制环境的结果用脱敏的数据和链接取证。
+
+命令解析探针使用专用 PR/MR。脚本发出真实评论并打印用例 ID 与评论 ID，可将某一用例作为第四个参数单独重试。
+
+```bash
+bash functional-tests/full-rc4/command-probe.sh github CodesSentinels/ai-reviewer-test 400
+bash functional-tests/full-rc4/command-probe.sh gitlab 84620932 49
+```
 
 ## 已复现的发布阻塞
 
