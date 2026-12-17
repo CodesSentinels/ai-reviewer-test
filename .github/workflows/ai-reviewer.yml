@@ -80,7 +80,8 @@ jobs:
           review_simple_changes: false
           review_comment_lgtm: false
           openai_heavy_model: gpt-5.4-mini
-          enable_shell: false
+          # R10-B（#330 B3/B15）：临时开 shell，测完还原为 false
+          enable_shell: true
           enable_web_search: true
           enable_dependency_analysis: true
           enable_lint_tools: true
