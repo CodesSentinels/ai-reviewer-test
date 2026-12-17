@@ -124,7 +124,7 @@ FT-118	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.c
 A5	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028497589	实际重发 webhook，EVENT-021 判定 note 4497555717 已处理，仍只有回复 4497557882
 FT-118	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028497589	实际重发 webhook，EVENT-021 判定 note 4497555717 已处理，仍只有回复 4497557882
 A6	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49999927407	非 PR 作者 syzhangzhinan 经 API 确认为 Read；命令 7798440062 收到 FORBIDDEN 回复 7798446510，固定 rc.4 作业未进入模型、文件审查或摘要发布阶段
-A6	gitlab	blocked	role-needed	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4507766340	最新命令 4507766340 来自 MR 作者 zhangzhinan（Maintainer），Bot 接受并回复 4507802687；仍等待非作者 Reporter 账号
+A6	gitlab	blocked	plain-comment-needed	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19068245831	非 MR 作者 masonwood1987 的 Reporter 权限已确认；评论 4507920100 正文带反引号，分发器记录 ignored/no bot mention；等待新发纯文本命令
 A12	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49760435112	自动审查 49760347547 暂停在计算中；授权命令回复且未重跑，原任务只发布一条 finding 和一条摘要
 FT-101	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/pull/412#issuecomment-7765228668	@codesentinel help 由 Bot 解析为 help 并回复命令列表
 FT-109	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/pull/412#issuecomment-7764990698	Bot 回复恢复自动审查，随后新 HEAD 触发真实审查
