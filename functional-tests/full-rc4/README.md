@@ -56,9 +56,9 @@ B4 / FT-055 在 rc.4 仍然重复发布相同 finding ID。首次、普通增量
 
 ## 当前验收状态
 
-- GitHub 的 #330 矩阵剩 A6 权限验证和已经复现的 B4 缺陷。A14 和其他指定模拟用例按 Issue 的验收方式记录。B25 在原生 PR 上验证了成功审查会删除旧作废提示。先前对 #419 的重跑已完成实际删除，旧验收器从初次事件读取过期的暂停状态而误报。[原生 B25 证据](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49759979879) · [验收器修正](https://github.com/CodesSentinels/ai-reviewer-test/commit/329fcb7f4e95a6d3c92be0ccd10fffb1ad4648f4)
+- GitHub 的 #330 矩阵为 38 项通过、1 项失败。失败项为 B4。A14 和其他指定模拟用例按 Issue 的验收方式记录。B25 在原生 PR 上验证了成功审查会删除旧作废提示。先前对 #419 的重跑已完成实际删除，旧验收器从初次事件读取过期的暂停状态而误报。[原生 B25 证据](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49759979879) · [验收器修正](https://github.com/CodesSentinels/ai-reviewer-test/commit/329fcb7f4e95a6d3c92be0ccd10fffb1ad4648f4)
 - 公网 GitLab 已在 !49 验证自动和增量审查、同一摘要原地更新、顶层和行级命令、重投去重和恢复后自动审查。同时验证了连续增量从最近已审 SHA 开始，默认过滤 Markdown 和测试文件，close 和隔离分支的 merge 都跳过模型。仍待低权限账号和需要独立配置的模型、录制及故障场景。[真实 MR](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49) · [重复事件 job](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028497589)
 - 本地干净检出中，根包 4,120 通过、14 跳过，evals 264 通过。evals 的 Studio HTTP、fixtures/mock 回放与人工标注已取证，真实外部模型、OSS 和部分交互保留为局部验证。详见 `evidence.tsv` 的 mode 和 details。
-- A6 需要两个非探针作者账号，各发送一次 `@ai-reviewer review`。GitHub 账号只拥有 Read，GitLab 账号只拥有 Reporter。发送位置为 [GitHub PR #412](https://github.com/CodesSentinels/ai-reviewer-test/pull/412) 和 [GitLab MR !49](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49)。
+- A6 在 GitHub 已通过。Read 账号收到 `FORBIDDEN`，且作业未进入审查阶段。公网 GitLab 仍需非 MR 作者的 Reporter 账号在 !49 发送 `@ai-reviewer review`。[GitHub 作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49999927407) · [GitLab MR !49](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49)
 
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
