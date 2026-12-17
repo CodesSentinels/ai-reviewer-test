@@ -123,8 +123,8 @@ A5	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/C
 FT-118	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49759069085/attempts/2	同一条 help 事件重跑，日志跳过 comment 7764865155，保留原回复 7764875008
 A5	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028497589	实际重发 webhook，EVENT-021 判定 note 4497555717 已处理，仍只有回复 4497557882
 FT-118	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028497589	实际重发 webhook，EVENT-021 判定 note 4497555717 已处理，仍只有回复 4497557882
-A6	github	blocked	role-needed	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/pull/412	等待不是此 PR 作者、对测试仓库仅有 Read 权限的账号发送 @ai-reviewer review
-A6	gitlab	blocked	role-needed	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49	等待不是此 MR 作者、对测试项目仅有 Reporter 权限的账号发送 @ai-reviewer review
+A6	github	blocked	role-needed	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/pull/412#issuecomment-7797701129	命令来自 PR 作者 linfei0211（Admin），作业 49994730353 接受命令，回复 7797707387 提示自动审查启用；等待非作者 Read 账号
+A6	gitlab	blocked	role-needed	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4507583258	命令来自 MR 作者 zhangzhinan（Maintainer），作业 19067008396 接受命令，回复 4507585181 提示自动审查启用；等待非作者 Reporter 账号
 A12	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49760435112	自动审查 49760347547 暂停在计算中；授权命令回复且未重跑，原任务只发布一条 finding 和一条摘要
 FT-101	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/pull/412#issuecomment-7765228668	@codesentinel help 由 Bot 解析为 help 并回复命令列表
 FT-109	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/pull/412#issuecomment-7764990698	Bot 回复恢复自动审查，随后新 HEAD 触发真实审查
