@@ -113,7 +113,12 @@ async function model(data, chat) {
     const reference = createHash('sha256').update(`fixture line ${label}`).digest('hex')
     return `${line}-${line}:\n[severity: ${severity}]\n[CAP-${label}] Verify this independent fixture line. Reference ${reference}.`
   }).join('\n---\n') + '\n---' : null
-  const text = limit ?? (file === 'noise' ? noise : file
+  const dependency = file === 'dependency' ? [
+    '3-3:\n[severity: major]\n[DEP-VALID] Verify the multiplier for this basis-points calculation.',
+    '20-20:\n[severity: critical]\n[DEP-UNCHANGED] This existing line is outside the diff.',
+    '999-999:\n[severity: critical]\n[DEP-MISSING] This line is past the end of the file.'
+  ].join('\n---\n') + '\n---' : null
+  const text = dependency ?? limit ?? (file === 'noise' ? noise : file
     ? (/^pad-/.test(file) ? 'LGTM!' : `2-2:\n[severity: major]\n[GH330-${file}] ${modelProbe} Verify the fixture rounding boundary.\n---`)
     : `${modelProbe} Synthetic receipt calculation summary.`)
   if (chat) {
