@@ -57,6 +57,7 @@ const currentBody = canStartPaused && attempt > 1 ? api(`pulls/${pr.number}`).bo
 const paused = canStartPaused && currentBody?.includes('state: paused')
 const outdated = isCommand && scenario === 'stale'
 const nonReviewCommand = isCommand && !['stale', 'command'].includes(scenario)
+const ignoreProbe = !isCommand && scenario === 'core' && pr.body?.includes('@ai-reviewer: ignore')
 const count = (label, expected) => check(parsed.filter(r => r.label === label).length === expected, `OSS inventory has ${expected} ${label} object(s)`)
 const noOss = () => {
   check(oss.length === 0, 'Zero OSS write requests were attempted')
@@ -65,7 +66,7 @@ const noOss = () => {
 
 check(exit === (invalid ? '1' : '0'), 'Action exit code matches the scenario')
 if (!invalid) check(!/::error::|\[ERROR\]/.test(log), 'Action emitted no errors')
-if (!invalid && !paused && !outdated && !nonReviewCommand) {
+if (!invalid && !paused && !outdated && !nonReviewCommand && !ignoreProbe) {
   check(summaries.length === 1, 'Exactly one identified summary comment')
   check(summaries[0]?.user.login === 'codesentinel-review-bot[bot]', 'Summary belongs to expected GitHub App')
   if (!['legacy', 'metadata', 'full'].includes(scenario)) {
@@ -87,6 +88,12 @@ switch (scenario) {
     noOss()
     check(!/run-record:/.test(log), 'Unset RUN_RECORD does not initialize or warn')
     check(reports.length === 0, 'No usage posted with an unset endpoint')
+    if (ignoreProbe) {
+      check(/description contains ignore_keyword/.test(log), 'Description marker caused the automatic review to skip')
+      check(requests.length === 0 && writes.length === 0, 'Ignored HEAD made no model requests or review writes')
+      check(!reviewed.includes(head), 'Ignored HEAD was not marked reviewed')
+      break
+    }
     if (isCommand) {
       const replies = [...comments, ...inline].filter(c => c.body.includes(`cmd-reply:${event.comment.id}:`))
       check(replies.length === 1, 'Exactly one bot reply for the original comment ID')
@@ -99,7 +106,10 @@ switch (scenario) {
     check(/openai_light_model: gpt-5\.4-nano/.test(log) && /openai_heavy_model: gpt-5\.4-mini/.test(log) &&
       ['gpt-5.4-nano', 'gpt-5.4-mini'].every(m => requests.some(r => r.model === m)), 'Legacy input model names match actual requests')
     const reviewedPaths = requests.filter(r => r.file).map(r => r.file)
-    if (reviewedPaths.includes('added')) {
+    if (reviewedPaths.includes('resumed')) {
+      check(!reviewedPaths.includes('review') && /Will review from commit:/.test(log), 'Review resumed from the prior reviewed HEAD after removing the marker')
+      check(findings('resumed').length === 1, 'Resumed source change received an inline finding')
+    } else if (reviewedPaths.includes('added')) {
       check(!reviewedPaths.includes('review') && /Will review from commit:/.test(log), 'Incremental run asks the model only about the newly added file')
     } else if (reviewed.length === 1) {
       for (const file of ['note.md', 'filter.test.ts', '__tests__/filter.ts']) {
