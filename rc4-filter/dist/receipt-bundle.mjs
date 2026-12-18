@@ -1,0 +1,1 @@
+export const bundledReceipt = true
