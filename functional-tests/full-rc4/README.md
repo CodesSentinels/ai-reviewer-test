@@ -49,6 +49,28 @@ GitLab 事件解析可以用固定版 bundle 和合成载荷本地复现。该�
 node functional-tests/full-rc4/gitlab-payload-probe.mjs /path/to/ai-reviewer/dist/gitlab-trigger/index.js
 ```
 
+路径过滤夹具可写入本地测试分支，或生成 GitLab Commit API 请求。两种入口使用相同的 `dist`、`generated`、PNG 和普通源码样本。
+
+```bash
+node functional-tests/full-rc4/path-filter-fixture.mjs directory /path/to/test-checkout
+node functional-tests/full-rc4/path-filter-fixture.mjs gitlab test/rc4/path-filter
+```
+
+Studio 回归使用合成快照和两组本机实验。准备依赖后，可用固定版 `ai-reviewer/evals` 检出复跑。生成器用不同的临时数据库保存回放和配对实验。配对报告文件用于验证报告库的预览和下载。
+
+```bash
+fixture=$(mktemp -d)
+evals_checkout=/path/to/ai-reviewer/evals
+node functional-tests/full-rc4/studio-fixtures.mjs "$evals_checkout" "$fixture"
+env -i PATH="$PATH" PORT=4217 EVALS_ROOT="$fixture" \
+  EVALS_DATASET_DIR="$evals_checkout/fixtures/mock" EVALS_HOST=127.0.0.1 \
+  npm --prefix "$evals_checkout" run studio
+```
+
+```bash
+node functional-tests/full-rc4/studio-probe.mjs http://127.0.0.1:4217
+```
+
 ## 已复现的发布阻塞
 
 B4 / FT-055 在 rc.4 仍然重复发布相同 finding ID。首次、普通增量和重复发现使用同一固定 SHA。 [B4 复测证据](../reviewer-330/RESULTS.md#b4-在-develop-478943c-上复测)
@@ -60,5 +82,7 @@ B4 / FT-055 在 rc.4 仍然重复发布相同 finding ID。首次、普通增量
 - 公网 GitLab 已在 !49 验证自动和增量审查、同一摘要原地更新、顶层和行级命令、重投去重和恢复后自动审查。同时验证了连续增量从最近已审 SHA 开始，默认过滤 Markdown 和测试文件，close 和隔离分支的 merge 都跳过模型。仍待需要独立配置的模型、录制及故障场景。[真实 MR](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49) · [重复事件 job](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19028497589)
 - 本地干净检出中，根包 4,120 通过、14 跳过，evals 264 通过。evals 的 Studio HTTP、fixtures/mock 回放与人工标注已取证，真实外部模型、OSS 和部分交互保留为局部验证。详见 `evidence.tsv` 的 mode 和 details。
 - A6 在两个平台通过。GitHub Read 账号和 GitLab Reporter 账号均收到 `FORBIDDEN`，作业均未进入审查阶段。GitLab 当前部署标为 `514579e`，与 rc.4 同平台产物的 `SHA256SUMS` 有 8 项完全一致，差异仅在 `VERSION.json` 和 `dist/gitlab-trigger/SOURCE_SHA`。可执行文件、资源和 CI 配置的哈希一致。[GitHub 作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49999927407) · [GitLab 作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19068456911) · [GitLab rc.4 产物校验](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19027760260)
+
+2026-12-18 的 GitHub 路径和文件变更回归使用 Runner 内的合成模型，正常完成摘要及行评发布。公网 GitLab 验证了 ignore 和旧 HEAD Webhook 跳过。公网模型服务连接失败，B4 和 B5 仍需先完成首次审查，过滤对照只取得了路径判定。GitHub 原生变量中发现两个 mock 模型共用的临时隧道地址已无法解析。当 GitLab 的测试模型服务恢复后，可重跑 !54 和 !56 的首次作业。[GitHub 路径](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50209255862) · [GitHub 删除和重命名](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50209890423) · [GitLab 旧事件](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19103211179) · [GitLab B4](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19103106113) · [GitLab B5](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19103035613)
 
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
