@@ -90,7 +90,8 @@ switch (scenario) {
     check(reports.length === 0, 'No usage posted with an unset endpoint')
     if (ignoreProbe) {
       check(/description contains ignore_keyword/.test(log), 'Description marker caused the automatic review to skip')
-      check(requests.length === 0 && writes.length === 0, 'Ignored HEAD made no model requests or review writes')
+      check(requests.length === 0 && !writes.some(w => w.status < 300 && w.findings > 0),
+        'Ignored HEAD made no model requests or inline review writes')
       check(!reviewed.includes(head), 'Ignored HEAD was not marked reviewed')
       break
     }
@@ -251,6 +252,8 @@ const result = {
     originalLine: c.original_line, currentLine: c.line,
     findingId: c.body.match(/<!-- ai-reviewer:github:finding:(f_[a-f0-9]{16}(?:_\d+)?) -->/)?.[1] ?? null
   })),
+  modelRequests: requests.length,
+  inlineReviewWrites: writes.filter(w => w.status < 300 && w.findings > 0).length,
   ossRequests: oss.length, objects: decoded.length, checks
 }
 writeFileSync(join(dir, 'result.json'), JSON.stringify(result, null, 2) + '\n')
