@@ -10,7 +10,7 @@ const inputs = {
   debug: 'true',
   review_simple_changes: 'true',
   disable_release_notes: 'true',
-  max_review_comments: '2',
+  max_review_comments: '5',
   enable_web_search: 'false',
   enable_dependency_analysis: 'false',
   enable_shell: String(scenario === 'tools'),

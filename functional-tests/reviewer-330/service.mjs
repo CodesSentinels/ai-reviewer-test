@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import { createServer } from 'node:http'
 import { mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -105,9 +106,16 @@ async function model(data, chat) {
     '10-10:\n[severity: nit]\n[NOISE-NIT] Prefer a shorter fixture comment.',
     '999-999:\n[severity: critical]\n[NOISE-INVALID] This candidate is intentionally outside the changed file.'
   ].join('\n---\n') + '\n---'
-  const text = file === 'noise' ? noise : file
+  const limit = file === 'limit' ? Array.from({length: 30}, (_, index) => {
+    const label = index + 1
+    const line = index + 2
+    const severity = index >= 27 ? 'critical' : index >= 25 ? 'major' : 'minor'
+    const reference = createHash('sha256').update(`fixture line ${label}`).digest('hex')
+    return `${line}-${line}:\n[severity: ${severity}]\n[CAP-${label}] Verify this independent fixture line. Reference ${reference}.`
+  }).join('\n---\n') + '\n---' : null
+  const text = limit ?? (file === 'noise' ? noise : file
     ? (/^pad-/.test(file) ? 'LGTM!' : `2-2:\n[severity: major]\n[GH330-${file}] ${modelProbe} Verify the fixture rounding boundary.\n---`)
-    : `${modelProbe} Synthetic receipt calculation summary.`
+    : `${modelProbe} Synthetic receipt calculation summary.`)
   if (chat) {
     const chunk = { id, object: 'chat.completion.chunk', created: 1, model: data.model }
     const messages = [
