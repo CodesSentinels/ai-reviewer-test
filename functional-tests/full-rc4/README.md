@@ -89,4 +89,6 @@ GitHub 的 B4 / FT-055 在 rc.4 仍然重复发布相同 finding ID。首次、�
 
 公网 GitLab 的 B4 和 B5 均通过。!54 在追加提交后保留唯一行评，GitLab 渲染的可见文本隐藏了原始 finding ID。!56 检测到增量中的一个目标分支提交，退回全量审查，排除了目标分支独有的文件，并在摘要记下最新 HEAD。两条作业使用先前核对过可执行文件和 CI 配置哈希一致的 `514579e` 部署。[GitLab B4 首条行评](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/54#note_4518021601) · [GitLab B4 作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19106837541) · [GitLab B5 作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19106830001)
 
+公网 GitLab 的 !57 按原始提交顺序逐次触发审查。FT-080 通过，删除文件进入摘要阶段并跳过行级审查。FT-081 部分通过，内容完全一致的重命名作业成功且没有新增行评，纯重命名时无文件可审查的跳过诊断标为 `ERROR`，摘要保留上一已审提交。随后带有源码修改的作业照常更新摘要。FT-058 通过，规则值从 `100` 改为 `150` 后恢复为 `100`，修改和回退均在同一摘要中记录已审提交。[GitLab MR !57](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/57) · [删除作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19107161727) · [重命名作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19107181539) · [修改作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19107202118) · [回退作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19107222160) · [最终摘要](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/57#note_4518109525)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
