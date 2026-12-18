@@ -89,8 +89,26 @@ jobs:
           CLOUD_OSS_REGION: ${{ vars.RUN_RECORD_OSS_REGION }}
           CLOUD_OSS_PREFIX: ${{ vars.RUN_RECORD_OSS_PREFIX }}
         run: bash functional-tests/reviewer-330/run.sh
+      - name: Verify review state after the revert fixture
+        if: startsWith(github.event.pull_request.head.ref, 'test/330/core/revert-')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(cat "$EVIDENCE/exit")" = 0
+          number=$(jq -er .pull_request.number "$GITHUB_EVENT_PATH")
+          head=$(jq -er .pull_request.head.sha "$GITHUB_EVENT_PATH")
+          gh api "repos/$GITHUB_REPOSITORY/issues/$number/comments" > "$EVIDENCE/notes.json"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$number/comments" > "$EVIDENCE/inline.json"
+          jq -e --arg head "$head" --slurpfile inline "$EVIDENCE/inline.json" '
+            [.[] | select(.body|contains("ai-reviewer:github:commit-ids-reviewed-start"))] as $summaries
+            | select(($summaries|length) == 1 and ($inline[0]|length) == 1)
+            | ($summaries[0].body | split("commit-ids-reviewed-start -->")[1] | split("commit-ids-reviewed-end")[0]) as $reviewed
+            | select($reviewed|contains($head))
+            | {head:$head,summary:$summaries[0].id,line_comment:$inline[0][0].id}
+          ' "$EVIDENCE/notes.json" | tee "$EVIDENCE/result.json"
       - name: Verify GitHub publication and service evidence
-        if: success() || failure()
+        if: ${{ (success() || failure()) && !startsWith(github.event.pull_request.head.ref, 'test/330/core/revert-') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: node functional-tests/reviewer-330/verify.mjs
