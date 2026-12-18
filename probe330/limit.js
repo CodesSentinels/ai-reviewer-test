@@ -1,0 +1,33 @@
+export function feeTotal(amount) {
+  const fee1 = amount + 1
+  const fee2 = amount + 2
+  const fee3 = amount + 3
+  const fee4 = amount + 4
+  const fee5 = amount + 5
+  const fee6 = amount + 6
+  const fee7 = amount + 7
+  const fee8 = amount + 8
+  const fee9 = amount + 9
+  const fee10 = amount + 10
+  const fee11 = amount + 11
+  const fee12 = amount + 12
+  const fee13 = amount + 13
+  const fee14 = amount + 14
+  const fee15 = amount + 15
+  const fee16 = amount + 16
+  const fee17 = amount + 17
+  const fee18 = amount + 18
+  const fee19 = amount + 19
+  const fee20 = amount + 20
+  const fee21 = amount + 21
+  const fee22 = amount + 22
+  const fee23 = amount + 23
+  const fee24 = amount + 24
+  const fee25 = amount + 25
+  const fee26 = amount + 26
+  const fee27 = amount + 27
+  const fee28 = amount + 28
+  const fee29 = amount + 29
+  const fee30 = amount + 30
+  return [fee1, fee2, fee3, fee4, fee5, fee6, fee7, fee8, fee9, fee10, fee11, fee12, fee13, fee14, fee15, fee16, fee17, fee18, fee19, fee20, fee21, fee22, fee23, fee24, fee25, fee26, fee27, fee28, fee29, fee30].reduce((total, item) => total + item, 0)
+}
