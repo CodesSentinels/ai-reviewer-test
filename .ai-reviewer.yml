@@ -1,0 +1,8 @@
+disable_release_notes: true
+bot_name: RC4 Config Probe
+bot_icon: "🧪"
+max_files: 2
+path_filters:
+  - 'probe330/**'
+  - 'rc4-config/**'
+  - '!rc4-config/excluded.mjs'
