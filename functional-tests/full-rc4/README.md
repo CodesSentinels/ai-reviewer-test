@@ -11,7 +11,7 @@ node functional-tests/full-rc4/coverage.mjs B4
 node functional-tests/full-rc4/coverage.mjs --json
 ```
 
-`legacy-catalog.tsv` 继承测试库 `191d00342441dc5f2f745dde7fa7d06d87744419` 上的 226 条 FT 用例定义，历史结论不带入。各 FT 的前置条件和夹具见[固定版本的用例目录](https://github.com/CodesSentinels/ai-reviewer-test/tree/c58424f424405ef83d478b92d103a6e8df1bda8f/functional-tests/ai-reviewer-fixtures)。适用范围为 GitHub 198 格、公网 GitLab 223 格。GitLab 的替代场景以既有 GitLab 清单和实际能力为准。 `supplemental.tsv` 补上 #330 现有 A1–A14、B1–B26、工程门禁和 evals 入口。FT 与发布矩阵有重合，分别统计。
+`legacy-catalog.tsv` 继承测试库 `191d00342441dc5f2f745dde7fa7d06d87744419` 上的 226 条 FT 用例定义，历史结论不带入。各 FT 的前置条件和夹具见[固定版本的用例目录](https://github.com/CodesSentinels/ai-reviewer-test/tree/c58424f424405ef83d478b92d103a6e8df1bda8f/functional-tests/ai-reviewer-fixtures)。适用范围为 GitHub 197 格、公网 GitLab 222 格。GitLab 的替代场景以既有 GitLab 清单和实际能力为准。 `supplemental.tsv` 补上 #330 现有 A1–A14、B1–B26、工程门禁和 evals 入口。FT 与发布矩阵有重合，分别统计。
 
 `evidence.tsv` 按用例、平台保存本轮的状态、验证方式、完整 SHA、证据链接和可解释判定。CLI 拒绝重复、未知用例和跨版本证据。端到端、指定模拟验收、局部验证分开记账。完整矩阵的通过数以实际逐格证据为准。
 
@@ -108,5 +108,11 @@ A11 的 GitLab.com 取证受原 reviewer 的 `resource_group: ai-reviewer-mvp` �
 B15 按 Issue #330 对 GitLab.com 标为不适用，实际作业日志也确认触发器的模型 shell 被强制关闭。[Issue #330](https://github.com/CodesSentinels/ai-reviewer/issues/330) · [GitLab shell 日志](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19107789079)
 
 隔离项目 `CodesSentinels/subgroup/sub-project` 在 GitLab 托管 Runner 上通过十一组 Router 与录制对照。CI 对 rc.4 的 GitLab adapter 使用合成 MR 数据，在本机 HTTPS OSS 服务上验证压缩、分片、对象内容、脱敏、零写入和失败降级。B9、B11、B13 和 B18–B23 记录为部分通过，仍需补齐各项对应的真实 MR 发布或实际 OSS 验证。[隔离测试入口](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/tree/test/rc4/isolation-harness/regression) · [GitLab 流水线](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/pipelines/3216943917) · [Router 与录制作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19108559156) · [OSS 超时作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19108559157)
+
+配置回归在 GitHub #428 和 #429 验证了 `disable_release_notes`、`disable_review`、机器人图标和名称、仓库排除规则及 `max_files`。#428 从 4 个符合过滤规则的文件中审查 2 个，原始 PR 描述保持一致。#429 对同一个确定会产生行评的改动发布摘要，行评数为零。[GitHub 配置作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50259332739) · [GitHub 摘要模式作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50259346383)
+
+GitLab !69 的真实作业从目标分支加载 `exclude`，跳过指定文件，其他源码继续审查，行评落在真实新增的第 3 行。!68 的真实空 diff 直接跳过，模型调用、摘要及行评均为零。GitLab 运维变量在隔离 Runner 上通过合成发布对照，五项保留为部分通过。[GitLab 排除作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19109830973) · [GitLab 空 diff 作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19109784240) · [GitLab 运维变量对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19109874220)
+
+旧用例 FT-072 的包含规则在 rc.4 的 GitHub Action 和 GitLab CI 配置中均无外部入口，仓库配置仅支持用 `exclude` 收窄审查范围。`catalog-platform-overrides.tsv` 的 `-` 将该格标为当前版本两平台均不适用，保留历史用例定义。[GitHub 旧字段对照](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50258893248) · [GitLab 旧字段对照](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19109754015)
 
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
