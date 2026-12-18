@@ -115,4 +115,14 @@ GitLab !69 的真实作业从目标分支加载 `exclude`，跳过指定文件�
 
 旧用例 FT-072 的包含规则在 rc.4 的 GitHub Action 和 GitLab CI 配置中均无外部入口，仓库配置仅支持用 `exclude` 收窄审查范围。`catalog-platform-overrides.tsv` 的 `-` 将该格标为当前版本两平台均不适用，保留历史用例定义。[GitHub 旧字段对照](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50258893248) · [GitLab 旧字段对照](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19109754015)
 
+GitHub FT-058 在 #430 通过。金额规则 `100 → 150 → 100`，两次增量均审查规则文件。最后的文件与基线一致，四次作业均保留原摘要 7836075670 和原行评 4975396506。最后一次是同一回退 HEAD 的重跑，作业识别该提交已审并跳过。[首次审查](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50264948161) · [修改](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50265074380) · [回退](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50265226127/attempts/1) · [回退重跑](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50265226127/attempts/2)
+
+GitLab !70 的重复暂停与两种误提及通过。两条独立 `pause` 分别返回已暂停和已处于暂停，MR 描述只保留一块相同的暂停状态。邮箱和相似用户名各自触发真实评论事件，两次均以 `no bot mention` 结束，未调用模型、回复或添加 reaction。[首次暂停](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/70#note_4519083743) · [重复暂停](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/70#note_4519091554) · [邮箱提及](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19110951227) · [相似用户名](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19110976356)
+
+GitHub 的空 diff 在 #431 通过。源分支只有一个空提交，GitHub Files API 返回零个文件。固定 rc.4 作业以 `files is null` 跳过，模型调用、顶层评论和行评均为零。[空 diff PR](https://github.com/CodesSentinels/ai-reviewer-test/pull/431) · [审查作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50266252929)
+
+GitLab !70 的暂停期间增量、应答反应、摘要命令和重复恢复均通过。暂停时推送 H2，自动作业跳过。由 MR 作者给出 `review` 后才开始增量审查，保留原行评并发布新行评，命令收到 🚀 确认。`summary` 更新原摘要，并保留已有行评与已审提交列表。两次 `resume` 只生成一次启用状态变更。[暂停期间推送作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19111003143) · [手动增量审查](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19111025381) · [摘要作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19111065844) · [首次恢复](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/70#note_4519142559) · [重复恢复](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/70#note_4519149882)
+
+GitLab !70 恢复自动审查后，用真实 bot 登录名 `@Codesentinel-Review-Bot help` 触发命令，作业执行 `help` 并回复命令列表。[命令作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19111173680) · [机器人回复](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/70#note_4519156838)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
