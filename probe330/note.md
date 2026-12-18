@@ -1,0 +1,1 @@
+Excluded Markdown fixture.
