@@ -1,6 +1,6 @@
 export function feeCents(cents) {
   const safeCents = Math.max(0, cents)
-  const basisPoints = 125
+  const basisPoints = 250
   const amount = safeCents * basisPoints / 10_000
   return Math.round(amount)
 }
