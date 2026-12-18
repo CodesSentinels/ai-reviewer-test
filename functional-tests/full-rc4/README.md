@@ -71,6 +71,8 @@ env -i PATH="$PATH" PORT=4217 EVALS_ROOT="$fixture" \
 node functional-tests/full-rc4/studio-probe.mjs http://127.0.0.1:4217
 ```
 
+GitLab B4 和 B5 可使用本机模型夹具。启动命令、隧道及 CI 变量见[本地 mock 模型](LOCAL-MOCK.md)。
+
 ## 已复现的发布阻塞
 
 B4 / FT-055 在 rc.4 仍然重复发布相同 finding ID。首次、普通增量和重复发现使用同一固定 SHA。 [B4 复测证据](../reviewer-330/RESULTS.md#b4-在-develop-478943c-上复测)
