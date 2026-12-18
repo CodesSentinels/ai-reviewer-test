@@ -13,6 +13,7 @@ const inputs = {
   max_review_comments: '5',
   enable_web_search: 'false',
   enable_dependency_analysis: 'false',
+  max_dependency_files: '30',
   enable_shell: String(scenario === 'tools'),
   enable_lint_tools: 'false',
   openai_base_url: modelUrl,
