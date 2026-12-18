@@ -27,7 +27,7 @@ B11	#330	快照记录写入 OSS 和大对象 multipart	github,gitlab
 B12	#330	GitHub 托管 Runner 录制 opt-in	github
 B13	#330	仓库配置 off 停写、无效值告警	github,gitlab
 B14	#330	用量上报成功、关闭及失败降级	github,gitlab
-B15	#330	用量端点不出现在 shell 环境及日志中	github,gitlab
+B15	#330	用量端点不出现在 shell 环境及日志中	github
 B16	#330	GitHub Job Summary 显示用量和成本	github
 B17	#330	写调用顺序和去重	github,gitlab
 B18	#330	metadata 数据边界	github,gitlab
