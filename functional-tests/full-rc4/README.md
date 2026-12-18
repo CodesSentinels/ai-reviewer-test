@@ -75,7 +75,7 @@ GitLab B4 和 B5 可使用本机模型夹具。启动命令、隧道及 CI 变�
 
 ## 已复现的发布阻塞
 
-B4 / FT-055 在 rc.4 仍然重复发布相同 finding ID。首次、普通增量和重复发现使用同一固定 SHA。 [B4 复测证据](../reviewer-330/RESULTS.md#b4-在-develop-478943c-上复测)
+GitHub 的 B4 / FT-055 在 rc.4 仍然重复发布相同 finding ID。首次、普通增量和重复发现使用同一固定 SHA。 [B4 复测证据](../reviewer-330/RESULTS.md#b4-在-develop-478943c-上复测)
 
 
 ## 当前验收状态
@@ -85,6 +85,8 @@ B4 / FT-055 在 rc.4 仍然重复发布相同 finding ID。首次、普通增量
 - 本地干净检出中，根包 4,120 通过、14 跳过，evals 264 通过。evals 的 Studio HTTP、fixtures/mock 回放与人工标注已取证，真实外部模型、OSS 和部分交互保留为局部验证。详见 `evidence.tsv` 的 mode 和 details。
 - A6 在两个平台通过。GitHub Read 账号和 GitLab Reporter 账号均收到 `FORBIDDEN`，作业均未进入审查阶段。GitLab 当前部署标为 `514579e`，与 rc.4 同平台产物的 `SHA256SUMS` 有 8 项完全一致，差异仅在 `VERSION.json` 和 `dist/gitlab-trigger/SOURCE_SHA`。可执行文件、资源和 CI 配置的哈希一致。[GitHub 作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49999927407) · [GitLab 作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19068456911) · [GitLab rc.4 产物校验](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19027760260)
 
-2026-12-18 的 GitHub 路径和文件变更回归使用 Runner 内的合成模型，正常完成摘要及行评发布。公网 GitLab 验证了 ignore 和旧 HEAD Webhook 跳过。公网模型服务连接失败，B4 和 B5 仍需先完成首次审查，过滤对照只取得了路径判定。GitHub 原生变量中发现两个 mock 模型共用的临时隧道地址已无法解析。当 GitLab 的测试模型服务恢复后，可重跑 !54 和 !56 的首次作业。[GitHub 路径](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50209255862) · [GitHub 删除和重命名](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50209890423) · [GitLab 旧事件](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19103211179) · [GitLab B4](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19103106113) · [GitLab B5](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19103035613)
+2026-12-18 的 GitHub 路径和文件变更回归使用 Runner 内的合成模型，正常完成摘要及行评发布。公网 GitLab 通过 ignore 和旧 HEAD Webhook 跳过。两端早期原生作业出现测试模型连接错误。恢复 GitLab mock 后，!55 的审查恢复、默认过滤和摘要发布均通过。[GitHub 路径](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50209255862) · [GitHub 文件变更](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50209890423) · [GitLab 旧事件](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19103211179) · [GitLab 过滤补测](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19106859115)
+
+公网 GitLab 的 B4 和 B5 均通过。!54 在追加提交后保留唯一行评，GitLab 渲染的可见文本隐藏了原始 finding ID。!56 检测到增量中的一个目标分支提交，退回全量审查，排除了目标分支独有的文件，并在摘要记下最新 HEAD。两条作业使用先前核对过可执行文件和 CI 配置哈希一致的 `514579e` 部署。[GitLab B4 首条行评](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/54#note_4518021601) · [GitLab B4 作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19106837541) · [GitLab B5 作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19106830001)
 
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
