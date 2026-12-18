@@ -1,1 +1,1 @@
-export const feeCents = 100
+export const feeCents = 150
