@@ -125,4 +125,10 @@ GitLab !70 的暂停期间增量、应答反应、摘要命令和重复恢复均
 
 GitLab !70 恢复自动审查后，用真实 bot 登录名 `@Codesentinel-Review-Bot help` 触发命令，作业执行 `help` 并回复命令列表。[命令作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19111173680) · [机器人回复](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/70#note_4519156838)
 
+GitHub #432 在真实审查中丢弃越界行、合并相似发现，并将带行号的建议差异转换为 GitHub 可展开的代码块。增量审查保留原有未解决行评。#433 将 30 条候选限制为 5 条，发布的都是严重或重要问题，审查正文记录省略的 25 条。重跑同一提交后，5 条行评、摘要和审查记录的 ID 均保持一致。[建议修复](https://github.com/CodesSentinels/ai-reviewer-test/pull/432#discussion_r4975560763) · [增量对照](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50267878967) · [上限作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50268473873/attempts/1) · [同提交重跑](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50268473873/attempts/2)
+
+GitLab !71 解析了相对路径、Nuxt 别名及目录 `index.ts` 的转发导出。!72 找到 `src/tariff/index.ts` 的 Vue 调用方，并在可选导入无法解析时完成审查。两次作业均把确实有调用方的非 `src` 目录 `index.ts` 误判为入口文件，FT-174 和 FT-179 记录为部分通过。合成模型用来验证分析流程和发布行为，模型能否解释签名及返回语义变更仍待测试。[GitLab !71 作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19111320756) · [GitLab !72 作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19111441795)
+
+GitHub #434、#435 和 #436 使用同一处算费改动验证依赖分析。基线找到相对导入、Nuxt 别名和目录转发的三处引用，实际只对改动的第 3 行发布行评。关闭依赖分析后，仍发布摘要和第 3 行行评。将扫描上限设为 1 后，作业从 57 个候选中只读取一个外部文件并找到引用。配置通过各探针的独立目标分支生效。[基线作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50268905240) · [关闭依赖分析](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50269074003) · [扫描上限](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50269091617)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
