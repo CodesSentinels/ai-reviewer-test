@@ -96,7 +96,16 @@ async function model(data, chat) {
   })
   await hold(file)
   if (isError) return [429, { error: { type: 'rate_limit_error', message: `${modelProbe} ${token}` } }]
-  const text = file
+  const critical = 'Synthetic high-priority finding. The fixed rate is applied twice and inflates the invoice total.'
+  const noise = [
+    '2-2:\n[severity: minor]\n[NOISE-MINOR] Simplify the local constant name for readability.',
+    `4-4:\n[severity: critical]\n[NOISE-CRITICAL] ${critical}`,
+    `6-6:\n[severity: critical]\n[NOISE-CRITICAL] ${critical}`,
+    '8-8:\n[severity: major]\n[NOISE-MAJOR] Preserve the expected cents rounding.\n\n```diff\n8: -  const rounded = Math.floor(cents)\n8: +  const rounded = Math.round(cents)\n```',
+    '10-10:\n[severity: nit]\n[NOISE-NIT] Prefer a shorter fixture comment.',
+    '999-999:\n[severity: critical]\n[NOISE-INVALID] This candidate is intentionally outside the changed file.'
+  ].join('\n---\n') + '\n---'
+  const text = file === 'noise' ? noise : file
     ? (/^pad-/.test(file) ? 'LGTM!' : `2-2:\n[severity: major]\n[GH330-${file}] ${modelProbe} Verify the fixture rounding boundary.\n---`)
     : `${modelProbe} Synthetic receipt calculation summary.`
   if (chat) {
