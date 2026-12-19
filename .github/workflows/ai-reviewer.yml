@@ -59,8 +59,18 @@ jobs:
           ref: 478943c50eef8c1ae7bec3f09318421084bc4944
           path: .github/ai-reviewer-action
           token: ${{ steps.bot-token.outputs.token }}
+      # R10-B21（ai-reviewer#330）：仅本探针分支。job 内中间人代理，读 .ai-reviewer.yml 时注入 500 或不回包
+      - name: start cfg-proxy (R10 B21)
+        env:
+          CFG_FAULT: ${{ vars.R10_CFG_FAULT }}
+        run: |
+          bash .github/r330/gen-ca.sh
+          nohup node .github/r330/cfg-proxy.mjs > /tmp/cfg-proxy.out 2>&1 &
+          sleep 1; cat /tmp/cfg-proxy.log
       - uses: ./.github/ai-reviewer-action
         env:
+          HTTPS_PROXY: http://127.0.0.1:8899
+          NODE_EXTRA_CA_CERTS: /tmp/r330-ca/ca.pem
           GITHUB_TOKEN: ${{ steps.bot-token.outputs.token }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           # R10（ai-reviewer#330 A10–A14）：模型变量，未设置时为空串，沿用下面的 openai_*_model。
@@ -98,3 +108,6 @@ jobs:
           enable_lint_tools: true
           enable_semgrep: true
           debug_resolve_inject_failures: "3"
+      - name: cfg-proxy log (R10 B21)
+        if: always()
+        run: cat /tmp/cfg-proxy.log || true
