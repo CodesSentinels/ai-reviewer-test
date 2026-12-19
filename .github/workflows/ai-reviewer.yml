@@ -73,6 +73,16 @@ jobs:
           # R10-B（ai-reviewer#330 B10/B12）：传入录制开关但不传 RUN_RECORD_ALLOW_GITHUB_HOSTED，测完还原
           RUN_RECORD: ${{ vars.RUN_RECORD }}
           RUN_RECORD_STORE: ${{ vars.RUN_RECORD_STORE }}
+          # R10-B 第 4 轮（#330 B11 B13 B18–B23）：录制到独立前缀，测完还原
+          RUN_RECORD_ALLOW_GITHUB_HOSTED: ${{ vars.RUN_RECORD_ALLOW_GITHUB_HOSTED }}
+          RUN_RECORD_SAMPLE_RATE: ${{ vars.RUN_RECORD_SAMPLE_RATE }}
+          RUN_RECORD_OSS_BUCKET: ${{ vars.RUN_RECORD_OSS_BUCKET }}
+          RUN_RECORD_OSS_REGION: ${{ vars.RUN_RECORD_OSS_REGION }}
+          RUN_RECORD_OSS_PREFIX: ${{ vars.RUN_RECORD_OSS_PREFIX }}
+          RUN_RECORD_OSS_ENDPOINT: ${{ vars.RUN_RECORD_OSS_ENDPOINT }}
+          OSS_ACCESS_KEY_ID: ${{ secrets.R10_OSS_WRITE_ID }}
+          OSS_ACCESS_KEY_SECRET: ${{ secrets.R10_OSS_WRITE_SECRET }}
+          R10_FAKE_API_KEY: ${{ secrets.R10_FAKE_API_KEY }}
           # R10-B（#330 B14/B15）：用量上报地址，测完还原
           AI_REVIEWER_USAGE_ENDPOINT: ${{ vars.AI_REVIEWER_USAGE_ENDPOINT }}
         with:
