@@ -68,6 +68,8 @@ jobs:
           AI_REVIEWER_LIGHT_MODEL: ${{ vars.AI_REVIEWER_LIGHT_MODEL }}
           AI_REVIEWER_HEAVY_MODEL: ${{ vars.AI_REVIEWER_HEAVY_MODEL }}
           MOCK_MODEL_KEY: ${{ secrets.MOCK_MODEL_KEY }}
+          # R10-B（#330 B9）：deepseek 走 Model Router，测完还原
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           # R10-B（ai-reviewer#330 B10/B12）：传入录制开关但不传 RUN_RECORD_ALLOW_GITHUB_HOSTED，测完还原
           RUN_RECORD: ${{ vars.RUN_RECORD }}
           RUN_RECORD_STORE: ${{ vars.RUN_RECORD_STORE }}
