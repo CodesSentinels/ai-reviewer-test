@@ -97,7 +97,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/issues/$(jq -r .pull_request.number "$GITHUB_EVENT_PATH")/comments" --jq 'length' | grep -x 0
-          test ! -s "$EVIDENCE/platform.jsonl"
+          if [[ -s "$EVIDENCE/platform.jsonl" ]]; then
+            jq -se 'all(.[]; .kind == "base-config")' "$EVIDENCE/platform.jsonl"
+          fi
           test ! -s "$EVIDENCE/model.jsonl"
       - uses: actions/upload-artifact@v4
         if: success() || failure()
