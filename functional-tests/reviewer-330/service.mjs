@@ -195,10 +195,10 @@ async function forwardGitHub(req, res, url, body) {
 
   const exactPull = repoPath + '/pulls/' + pr.number
   const record = (kind, details) => append('platform.jsonl', {kind, ...details})
-  const isRead = req.method === 'GET' && lower === exactPull + '/files'
+  const isRead = req.method === 'GET' && lower.startsWith(repoPath + '/compare/')
   if (platformVariant === 'writes' && isRead && !failedFileRead) {
     failedFileRead = true
-    record('probe-file-read', {status: 503})
+    record('probe-file-read', {status: 503, comparison: url.pathname})
     return res.writeHead(503, {'content-type': 'application/json'}).end('{"message":"Synthetic transient file list failure"}')
   }
   const input = body.length > 0 && ['POST', 'PUT'].includes(req.method) ? JSON.parse(body) : {}
@@ -253,7 +253,7 @@ async function forwardGitHub(req, res, url, body) {
   if (outgoing.link) outgoing.link = outgoing.link.replaceAll('https://api.github.com/', 'http://127.0.0.1:8730/github/')
 
   const buffer = Buffer.from(await response.arrayBuffer())
-  if (platformVariant === 'writes' && isRead) record('probe-file-read', {status: response.status})
+  if (platformVariant === 'writes' && isRead) record('probe-file-read', {status: response.status, comparison: url.pathname})
   if (isCommand && lower === '/graphql' && !mutation) {
     const data = JSON.parse(buffer.toString()).data
     const threads = data?.repository?.pullRequest?.reviewThreads?.nodes ?? []

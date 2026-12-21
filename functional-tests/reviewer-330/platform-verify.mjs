@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {dir, event, isCommand, pr} from './shared.mjs'
 
 const repo = process.env.GITHUB_REPOSITORY
-const variant = /\/platform-(writes|resolve)-1221$/.exec(pr.head.ref)?.[1]
+const variant = /\/platform-(writes|resolve)-1221b$/.exec(pr.head.ref)?.[1]
 function api(path) {
   return JSON.parse(execFileSync('gh', ['api', 'repos/' + repo + '/' + path], {encoding: 'utf8'}))
 }
@@ -27,7 +27,9 @@ console.log(JSON.stringify(result))
 assert.equal(readFileSync(join(dir, 'exit'), 'utf8'), '0')
 assert.equal(result.summaries.length, 1)
 if (variant === 'writes') {
-  assert.deepEqual(result.traffic.filter(entry => entry.kind === 'probe-file-read').map(entry => entry.status), [503, 200])
+  const reads = result.traffic.filter(entry => entry.kind === 'probe-file-read')
+  assert.deepEqual(reads.slice(0, 2).map(entry => entry.status), [503, 200])
+  assert.equal(reads[0].comparison, reads[1].comparison)
   assert.ok(result.traffic.some(entry => entry.kind === 'probe-batch-rejected' && entry.count === 2))
   assert.ok(result.traffic.some(entry => entry.kind === 'probe-inline-rejected'))
   assert.deepEqual(comments.map(({path, line}) => ({path, line})), [{path: 'probe330/accepted.js', line: 2}])
