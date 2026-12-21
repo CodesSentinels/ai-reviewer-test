@@ -131,4 +131,10 @@ GitLab !71 解析了相对路径、Nuxt 别名及目录 `index.ts` 的转发导�
 
 GitHub #434、#435 和 #436 使用同一处算费改动验证依赖分析。基线找到相对导入、Nuxt 别名和目录转发的三处引用，实际只对改动的第 3 行发布行评。关闭依赖分析后，仍发布摘要和第 3 行行评。将扫描上限设为 1 后，作业从 57 个候选中只读取一个外部文件并找到引用。配置通过各探针的独立目标分支生效。[基线作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50268905240) · [关闭依赖分析](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50269074003) · [扫描上限](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50269091617)
 
+2026-12-21 在 GitHub #442–#444 用相同变更验证简单改动和 LGTM 开关。默认分类跳过局部变量重命名，启用简单改动审查后会把它发给模型。关闭 LGTM 时两处均无行评，开启后发布两条。#446 验证缺模型密钥、未捕获异常和未处理 Promise 拒绝均退出 1，未知事件退出 0，修改真实 PR 标题未启动新审查。[默认作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50712877260) · [启用简单改动作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50712884586) · [启用 LGTM 作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50712892441) · [运行时作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50713948520)
+
+GitHub #445 和 GitLab.com 隔离流水线均验证模型在 429、503 或超时时重试，恢复后正常发布行评。两端均复现部分成功时的重试遗漏。模型空响应或返回非法 JSON 会留下未完成文件；同一轮里其他文件成功后，再投递同一 HEAD 会按已审跳过，失败文件没有重试。GitLab 另验证了只有一个失败文件时，重跑会再次调用模型。[GitHub 初次审查](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50712900688/attempts/1) · [GitHub 同提交重跑](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50712900688/attempts/2) · [GitLab Runner 对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19167092341)
+
+GitLab.com 的 !76 和 !77 使用公共 reviewer 的 `develop.eae5309`。!76 的五次模型调用均遇到连接错误，!77 后续取消。这两条真实 MR 没有记入固定 rc.4 的通过数。旧 HEAD 的隔离 CI 验证通过，FT-056 和 FT-274 仍标为部分通过，待固定版本的真实 MR 作业取证。[!76 作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19166990956) · [!77 作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19166991942) · [固定版隔离分支](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/tree/test/rc4/fault-regression-1221)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
