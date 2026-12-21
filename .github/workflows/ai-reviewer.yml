@@ -75,10 +75,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Prepare the isolated command replay
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$EVIDENCE"
+          pr_id="$(jq -er .pull_request.number "$GITHUB_EVENT_PATH")"
+          test "$pr_id" = 450
+          gh api "repos/$GITHUB_REPOSITORY/issues/comments/7899981296" > "$EVIDENCE/fixture-comment.json"
+          gh api "repos/$GITHUB_REPOSITORY/issues/$pr_id" > "$EVIDENCE/fixture-issue.json"
+          jq -e '.body == "RC4 platform fixture for an isolated command replay."' "$EVIDENCE/fixture-comment.json" > /dev/null
+          jq --slurpfile comment "$EVIDENCE/fixture-comment.json" --slurpfile issue "$EVIDENCE/fixture-issue.json" '.action="created" | .comment=($comment[0] | .body="@ai-reviewer resolve") | .sender=$comment[0].user | .issue=$issue[0]' "$GITHUB_EVENT_PATH" > "$EVIDENCE/resolve-event.json"
       - name: Start synthetic model and storage services
         env:
           STATUS_TOKEN: ${{ github.token }}
-        run: bash functional-tests/reviewer-330/start.sh
+        run: |
+          export GITHUB_EVENT_NAME=issue_comment
+          export GITHUB_EVENT_PATH="$EVIDENCE/resolve-event.json"
+          export GITHUB_ACTOR="$(jq -er .comment.user.login "$GITHUB_EVENT_PATH")"
+          bash functional-tests/reviewer-330/start.sh
       - name: Run the pinned Action entry point
         env:
           GITHUB_TOKEN: ${{ steps.bot.outputs.token }}
@@ -88,12 +103,20 @@ jobs:
           CLOUD_OSS_BUCKET: ${{ vars.RUN_RECORD_OSS_BUCKET }}
           CLOUD_OSS_REGION: ${{ vars.RUN_RECORD_OSS_REGION }}
           CLOUD_OSS_PREFIX: ${{ vars.RUN_RECORD_OSS_PREFIX }}
-        run: bash functional-tests/reviewer-330/run.sh
+        run: |
+          export GITHUB_EVENT_NAME=issue_comment
+          export GITHUB_EVENT_PATH="$EVIDENCE/resolve-event.json"
+          export GITHUB_ACTOR="$(jq -er .comment.user.login "$GITHUB_EVENT_PATH")"
+          bash functional-tests/reviewer-330/run.sh
       - name: Verify GitHub publication and service evidence
         if: success() || failure()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node functional-tests/reviewer-330/platform-verify.mjs
+        run: |
+          export GITHUB_EVENT_NAME=issue_comment
+          export GITHUB_EVENT_PATH="$EVIDENCE/resolve-event.json"
+          export GITHUB_ACTOR="$(jq -er .comment.user.login "$GITHUB_EVENT_PATH")"
+          node functional-tests/reviewer-330/platform-verify.mjs
       - uses: actions/upload-artifact@v4
         if: success() || failure()
         with:
