@@ -9,8 +9,8 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
-  statuses: write
+  pull-requests: write
+  issues: write
 
 concurrency:
   group: reviewer-330-${{ github.event.pull_request.number }}-${{ github.event.comment.id || 'auto' }}
@@ -21,8 +21,8 @@ jobs:
     if: >-
       github.repository == 'CodesSentinels/ai-reviewer-test' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.head.ref == 'test/330/core/quality-base-1221' &&
-      github.event.pull_request.base.ref == 'test/ai-reviewer-330-github-dist333-quality-base-1221' &&
+      github.event.pull_request.head.ref == 'test/330/core/diagnostics-on-1221' &&
+      github.event.pull_request.base.ref == 'test/ai-reviewer-330-github-dist333-diagnostics-on-1221' &&
       github.event.sender.type != 'Bot'
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -41,7 +41,7 @@ jobs:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: ai-reviewer-test,ai-reviewer
+          repositories: ai-reviewer
       - uses: actions/checkout@v4
         if: >-
           ${{ !startsWith(github.event.pull_request.head.ref, 'test/330/legacy/') &&
@@ -81,7 +81,7 @@ jobs:
         run: bash functional-tests/reviewer-330/start.sh
       - name: Run the pinned Action entry point
         env:
-          GITHUB_TOKEN: ${{ steps.bot.outputs.token }}
+          GITHUB_TOKEN: ${{ github.token }}
           # Credentials for the B11 cloud upload only.
           CLOUD_OSS_ID: ${{ startsWith(github.event.pull_request.head.ref, 'test/330/large') && secrets.OSS_ACCESS_KEY_ID || '' }}
           CLOUD_OSS_SECRET: ${{ startsWith(github.event.pull_request.head.ref, 'test/330/large') && secrets.OSS_WRITE_ACCESS_KEY_SECRET || '' }}
@@ -93,7 +93,7 @@ jobs:
         if: success() || failure()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node functional-tests/reviewer-330/quality-verify.mjs
+        run: node functional-tests/reviewer-330/diagnostic-verify.mjs
       - uses: actions/upload-artifact@v4
         if: success() || failure()
         with:
