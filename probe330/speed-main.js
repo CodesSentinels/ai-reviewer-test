@@ -1,3 +1,3 @@
 export function price(cents) {
-  return Math.round(cents * 1.00)
+  return Math.round(cents * 1.25)
 }
