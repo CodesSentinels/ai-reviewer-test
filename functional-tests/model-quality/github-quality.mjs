@@ -6,12 +6,17 @@ import {tmpdir} from 'node:os'
 import {join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {promisify} from 'node:util'
+import {createResponsesRelay, digestPrompt, maxFixtureRequests} from './responses-relay.mjs'
 
 const run = promisify(execFile)
+const mode = process.argv[3] ?? '--mock'
+assert.ok(['--mock', '--print-manifest', '--rehearse', '--openai'].includes(mode), 'Unknown fixture mode')
+const key = mode === '--openai' ? process.env.RC4_QUALITY_OPENAI_API_KEY?.trim() : 'synthetic-upstream-key'
+assert.ok(key, 'The explicitly selected OpenAI mode requires RC4_QUALITY_OPENAI_API_KEY')
 const reviewer = resolve(process.argv[2])
 const inputDefaults = JSON.parse(execFileSync('ruby', ['-ryaml', '-rjson', '-e',
   'puts JSON.generate(YAML.safe_load(File.read(ARGV[0])).fetch("inputs").transform_values { |v| v.fetch("default", "").to_s })',
-  join(reviewer, 'action.yml')], {encoding: 'utf8'}))
+  join(reviewer, 'action.yml')], {encoding: 'utf8', env: {PATH: process.env.PATH}}))
 const folder = await mkdtemp(join(tmpdir(), 'rc4-model-quality-'))
 const eventFile = join(folder, 'event.json')
 const summaryFile = join(folder, 'job-summary.md')
@@ -42,9 +47,42 @@ const expectations = new Map([
 ])
 const sources = new Map(await Promise.all([...expectations.keys()].map(async filename =>
   [filename, await readFile(new URL('./' + filename, import.meta.url), 'utf8')])))
+function modelResponse(id, model, text) {
+  return {id: 'fixture-response-' + id, object: 'response', model, created_at: 1, status: 'completed',
+    output: [{id: 'message-' + id, type: 'message', role: 'assistant', status: 'completed',
+      content: [{type: 'output_text', text, annotations: []}]}],
+    usage: {input_tokens: 70, output_tokens: 20, total_tokens: 90}}
+}
+
+function mockFinding(expected) {
+  return expected.line + '-' + expected.line + ':\n[severity: major]\n' + expected.mockFinding + '\n---'
+}
+
+const relayMode = mode === '--rehearse' || mode === '--openai'
+let relay
+if (relayMode) {
+  const digests = JSON.parse(await readFile(new URL('./prompt-manifest.json', import.meta.url), 'utf8'))
+  const transport = mode === '--rehearse' ? async (endpoint, options) => {
+    assert.equal(endpoint, 'https://api.openai.com/v1/responses')
+    assert.equal(options.redirect, 'error')
+    assert.equal(options.headers.authorization, 'Bearer synthetic-upstream-key')
+    const body = JSON.parse(options.body)
+    assert.deepEqual(Object.keys(body).sort(),
+      ['input', 'instructions', 'max_output_tokens', 'model', 'reasoning', 'store'])
+    assert.equal(body.store, false)
+    assert.equal(body.max_output_tokens, 2048)
+    const file = /Changes made to `([^`]+)` for your review/.exec(body.input)?.[1]
+    const expected = expectations.get(file)
+    assert.ok(expected, 'Only registered file reviews are forwarded')
+    return Response.json(modelResponse(expected.case, body.model, mockFinding(expected)))
+  } : undefined
+  relay = createResponsesRelay({digests, apiKey: key, transport})
+}
+
 function feed() {
   const actor = author
   const modelRequests = []
+  let blockedRequests = 0
   const timestamp = new Date().toISOString()
   const baseRef = {sha: base, ref: 'main', repo: {full_name: project}}
   const headRef = {sha: head, ref: 'fixture-head', repo: {full_name: project}}
@@ -74,18 +112,21 @@ function feed() {
     const data = raw.length ? JSON.parse(raw.toString()) : {}
     requests.push([method, route])
     if (route === '/v1/responses') {
+      if (modelRequests.length >= maxFixtureRequests) {
+        blockedRequests++
+        return send(429, {error: {message: 'The model-quality fixture request limit was reached'}})
+      }
       const input = typeof data.input === 'string' ? data.input : JSON.stringify(data.input)
-      modelRequests.push({input, instructions: data.instructions, tools: data.tools ?? []})
       const file = /Changes made to `([^`]+)` for your review/.exec(input)?.[1]
+      const prompt = {file, input, instructions: data.instructions, tools: data.tools ?? []}
+      modelRequests.push(prompt)
       const expected = expectations.get(file)
-      const output = expected
-        ? expected.line + '-' + expected.line + ':\n[severity: major]\n' + expected.mockFinding + '\n---'
-        : 'The synthetic change updates the receipt application.\n[TRIAGE]: NEEDS_REVIEW'
-      return send(200, {id: 'fixture-response-' + modelRequests.length, object: 'response',
-        model: data.model, created_at: 1, status: 'completed',
-        output: [{id: 'message-' + modelRequests.length, type: 'message', role: 'assistant',
-          status: 'completed', content: [{type: 'output_text', text: output, annotations: []}]}],
-        usage: {input_tokens: 70, output_tokens: 20, total_tokens: 90}})
+      if (file && relay) {
+        const result = await relay.respond(file, data)
+        return send(result.status, result.body)
+      }
+      const output = expected ? mockFinding(expected) : 'The synthetic receipt application changed.\n[TRIAGE]: NEEDS_REVIEW'
+      return send(200, modelResponse(modelRequests.length, data.model, output))
     }
     if (route === '/user') return send(200, reviewerUser)
     if (route === '/graphql') {
@@ -138,7 +179,7 @@ function feed() {
     }
     return send(404, {message: 'Unknown synthetic endpoint'})
   })
-  return {event, server, findings, requests, actor, modelRequests}
+  return {event, server, findings, requests, actor, modelRequests, get blockedRequests() { return blockedRequests }}
 }
 
 const platform = feed()
@@ -161,11 +202,19 @@ try {
     AI_REVIEWER_LIGHT_MODEL: model('quality-light'), AI_REVIEWER_HEAVY_MODEL: model('quality-heavy')}
   for (const [key, value] of Object.entries(inputs)) env['INPUT_' + key.toUpperCase()] = value
   await run(process.execPath, [join(reviewer, 'dist/index.js')], {
-    env, cwd: folder, timeout: 35_000, maxBuffer: 5 * 1024 ** 2
+    env, cwd: folder, timeout: 50_000, maxBuffer: 5 * 1024 ** 2
   })
   const fileCalls = platform.modelRequests.filter(request => request.input.includes('for your review'))
   assert.equal(fileCalls.length, expectations.size, JSON.stringify({requests: platform.requests}))
-  assert.ok(platform.modelRequests.length <= 8, 'Review exceeded the fixture request budget')
+  assert.equal(platform.blockedRequests, 0, 'Review exceeded the fixture request budget')
+  if (relay) {
+    assert.deepEqual(relay.attempts, new Set(expectations.keys()))
+    assert.deepEqual(relay.completed, new Set(expectations.keys()))
+  }
+  if (mode === '--print-manifest') {
+    console.log(JSON.stringify(Object.fromEntries(fileCalls.map(prompt => [prompt.file, digestPrompt(prompt)])
+      .sort(([a], [b]) => a.localeCompare(b))), null, 2))
+  }
   assert.ok(platform.modelRequests.every(request =>
     request.tools.every(tool => tool.type === 'function')))
   for (const [path, expected] of expectations) {
@@ -175,8 +224,10 @@ try {
     const notes = platform.findings.filter(note => note.path === path)
     const matches = notes.filter(note => Number(note.start_line ?? note.line) <= expected.line &&
       Number(note.line) >= expected.line && expected.topic.test(note.body) && expected.evidence.test(note.body))
-    console.log(JSON.stringify({case: expected.case, mode: 'mock', path, published: notes.length,
-      matches: matches.length, modelRequests: platform.modelRequests.length}))
+    if (mode !== '--print-manifest') {
+      console.log(JSON.stringify({case: expected.case, mode: mode.slice(2), path, published: notes.length,
+        matches: matches.length, modelRequests: platform.modelRequests.length, providerRequests: relay?.attempts.size ?? 0}))
+    }
     assert.equal(matches.length, 1, expected.case + ' did not produce its expected line finding')
   }
 } finally {

@@ -51,8 +51,9 @@ jobs:
         with:
           name: fixed-reviewer
           path: ${{ runner.temp }}
-      - name: Verify model-quality test with a controlled provider
+      - name: Verify model-quality probes with simulated providers
         run: |
           mkdir "$RUNNER_TEMP/isolated-reviewer"
           tar -xzf "$RUNNER_TEMP/fixed-reviewer.tgz" -C "$RUNNER_TEMP/isolated-reviewer"
-          node functional-tests/model-quality/github-quality.mjs "$RUNNER_TEMP/isolated-reviewer"
+          node --test functional-tests/model-quality/responses-relay.test.mjs
+          node functional-tests/model-quality/github-quality.mjs "$RUNNER_TEMP/isolated-reviewer" --rehearse
