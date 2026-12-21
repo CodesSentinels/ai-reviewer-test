@@ -12,6 +12,9 @@ const storage = join(dir, 'objects')
 mkdirSync(storage, { mode: 0o700 })
 const states = new Map()
 const qualityAttempts = new Map()
+const platformVariant = 'resolve'
+const threadPaths = new Map()
+let failedFileRead = false
 const withinHold = () => holdCases.has(scenario) && attempt === 1 &&
   (scenario !== 'stale' || isCommand)
 let serial = 0
@@ -128,6 +131,10 @@ async function model(data, chat) {
   } else if (file === 'model-format') {
     quality('malformed-text')
     qualityText = 'Unknown line range. This fixture has no valid review record.'
+  } else if (file === 'accepted' || file === 'declined') {
+    qualityText = file === 'accepted'
+      ? '2-2:\n[severity: major]\n[PLATFORM-FINDING-accepted] Check the tax rate used for this price.\n---'
+      : '2-2:\n[severity: major]\n[PLATFORM-FINDING-declined] Verify this rounding mode for display.\n---'
   } else if (file === 'positive' || failureStatus || file === 'deadline') {
     quality('recovered')
     qualityText = '2-2:\n[severity: major]\n[RECOVERED] Verify the fee adjustment for this calculation.\n---'
@@ -185,6 +192,34 @@ async function forwardGitHub(req, res, url, body) {
     res.writeHead(404, { 'content-type': 'application/json' }).end('{"message":"Outside the test repository"}')
     return
   }
+
+  const exactPull = repoPath + '/pulls/' + pr.number
+  const record = (kind, details) => append('platform.jsonl', {kind, ...details})
+  const isRead = req.method === 'GET' && lower === exactPull + '/files'
+  if (platformVariant === 'writes' && isRead && !failedFileRead) {
+    failedFileRead = true
+    record('probe-file-read', {status: 503})
+    return res.writeHead(503, {'content-type': 'application/json'}).end('{"message":"Synthetic transient file list failure"}')
+  }
+  const input = body.length > 0 && ['POST', 'PUT'].includes(req.method) ? JSON.parse(body) : {}
+  if (platformVariant === 'writes' && req.method === 'POST' && lower === exactPull + '/reviews' && input.comments?.length) {
+    record('probe-batch-rejected', {count: input.comments.length})
+    return res.writeHead(422, {'content-type': 'application/json'}).end('{"message":"Synthetic rejection of the atomic review batch"}')
+  }
+  if (platformVariant === 'writes' && req.method === 'POST' && lower === exactPull + '/comments' && input.path === 'probe330/declined.js') {
+    record('probe-inline-rejected', {path: input.path, line: input.line})
+    return res.writeHead(422, {'content-type': 'application/json'}).end('{"message":"Synthetic rejection for one review anchor"}')
+  }
+  const mutation = isCommand && lower === '/graphql' && /\bresolveReviewThread\s*\(/.test(input.query ?? '')
+  const mutationPath = threadPaths.get(input.variables?.threadId)
+  if (mutation && mutationPath === 'probe330/declined.js') {
+    record('probe-resolve-refused', {path: mutationPath})
+    return res.writeHead(200, {'content-type': 'application/json'}).end(JSON.stringify({
+      data: {resolveReviewThread: null},
+      errors: [{type: 'FORBIDDEN', message: 'Resource not accessible by integration (synthetic thread refusal)'}]
+    }))
+  }
+  if (mutation) record('probe-resolve-forwarded', {path: mutationPath ?? null})
   const targetConfig = req.method === 'GET' && lower === repoPath + '/contents/.ai-reviewer.yml' &&
     url.searchParams.get('ref') === pr.base.sha
   if (targetConfig && scenario === 'config-error') {
@@ -216,7 +251,18 @@ async function forwardGitHub(req, res, url, body) {
   const outgoing = Object.fromEntries([...response.headers].filter(([name]) =>
     !['content-encoding', 'content-length', 'transfer-encoding', 'connection'].includes(name)))
   if (outgoing.link) outgoing.link = outgoing.link.replaceAll('https://api.github.com/', 'http://127.0.0.1:8730/github/')
-  res.writeHead(response.status, outgoing).end(Buffer.from(await response.arrayBuffer()))
+
+  const buffer = Buffer.from(await response.arrayBuffer())
+  if (platformVariant === 'writes' && isRead) record('probe-file-read', {status: response.status})
+  if (isCommand && lower === '/graphql' && !mutation) {
+    const data = JSON.parse(buffer.toString()).data
+    const threads = data?.repository?.pullRequest?.reviewThreads?.nodes ?? []
+    for (const thread of threads) {
+      if (thread.id && thread.path) threadPaths.set(thread.id, thread.path)
+    }
+  }
+  res.writeHead(response.status, outgoing).end(buffer)
+
 }
 
 const inventory = new Map()
