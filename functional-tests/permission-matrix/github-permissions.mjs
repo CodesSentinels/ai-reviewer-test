@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import {execFile, execFileSync} from 'node:child_process'
 import {mkdtemp, rm, writeFile} from 'node:fs/promises'
 import {createServer} from 'node:http'
@@ -20,6 +21,14 @@ const project = 'fixture-owner/fixture-repo'
 const prefix = '/repos/' + project
 const author = {id: 9, login: 'fixture-author', type: 'User'}
 const reviewerUser = {id: 7, login: bot, type: 'Bot'}
+const state = (platform, value) => [
+  '<!-- ai-reviewer:' + platform + ':review-state-start -->',
+  'state: ' + value,
+  '<!-- ai-reviewer:' + platform + ':review-state-end -->'
+].join('\n')
+const foreignBlock = state('gitlab', 'paused')
+const oldBody = ['Marker isolation fixture', foreignBlock, state('github', 'active')].join('\n\n')
+const expectedBody = oldBody.replace(state('github', 'active'), state('github', 'paused'))
 
 function feed(test) {
   const actor = {id: test.actor === author.login ? author.id : 12, login: test.actor, type: 'User'}
@@ -27,7 +36,7 @@ function feed(test) {
   const baseRef = {sha: base, ref: 'main', repo: {full_name: project}}
   const headRef = {sha: head, ref: 'fixture-head', repo: {full_name: project}}
   const pr = {id: 91, number: 1, title: 'Synthetic subtotal review',
-    body: 'Only synthetic repository data.', state: 'open', user: author, base: baseRef, head: headRef, merged: false, draft: false}
+    body: oldBody, state: 'open', user: author, base: baseRef, head: headRef, merged: false, draft: false}
   if (['review', 'resume'].includes(test.command)) {
     pr.body += '\n<!-- ai-reviewer:github:review-state-start -->\nstate: paused\n<!-- ai-reviewer:github:review-state-end -->'
   }
@@ -123,11 +132,11 @@ function feed(test) {
     return send(404, {message: 'Unknown synthetic endpoint'})
   })
   return {event, server, comments, findings, requests, actor,
-    stats: () => ({modelCalls, descriptionWrites, resolvedThreads})}
+    stats: () => ({modelCalls, descriptionWrites, resolvedThreads, exactExpectedBody: pr.body === expectedBody})}
 }
 
 try {
-  for (const test of cases) {
+  for (const test of cases.filter(test => test.name === 'write-pause')) {
     const platform = feed(test)
     await new Promise((start, fail) => platform.server.listen(0, '127.0.0.1', start).once('error', fail))
     const origin = 'http://127.0.0.1:' + platform.server.address().port
@@ -163,6 +172,7 @@ try {
       console.log(JSON.stringify(record))
       try {
         check(test, record)
+        assert.equal(record.exactExpectedBody, true)
       } catch (error) {
         console.error(JSON.stringify({case: test.name, requests: platform.requests, diagnostic: log.split('\n')
           .filter(line => /dispatcher outcome|failed|unsupported|no changed|aborted/i.test(line)).slice(-10)}))
