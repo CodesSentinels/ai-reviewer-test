@@ -169,4 +169,10 @@ GitHub #470 与 GitLab.com 隔离作业对照了四种模型输出。标准行�
 
 GitHub 行级 help 禁用确认表情时正常回复，Reactions API 返回空，日志仍显示发送了早期确认。默认配置的对照有 rocket。GitLab.com 合成 MR 在禁用确认后仍设置独立的 thumbsup 完成标记。相同顶层 help 事件重投后两端均保留单一回复，行级自由问答重复投递仍会重复回复。GitLab 合成 bot 自评论被忽略，真实固定版事件待补。[GitHub 禁用作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50740450366) · [GitHub 默认对照](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50725749100) · [GitHub 重投](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50725749100/attempts/2) · [GitLab 对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19170336678) · [GitHub 行级重投](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50717985151/attempts/2) · [GitLab 行级重投](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19167492703)
 
+GitHub #471 和 #472 分别以各自 HEAD 获取仓库树，模型请求中只含各自独有的调用方。#471 验证了 Vue 单文件组件调用、新增参数、数值改为对象的返回值。受控模型收到源代码差异与正确的调用方，并实际发布对应行评。#472 的可选动态导入无法解析，固定 reviewer 仍找到有效的调用方并发布摘要和行评。签名和返回语义用例的真实模型独立识别仍待补。[签名、返回值与 Vue](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50741047143) · [不可解析的动态导入](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50741057488)
+
+GitLab.com 托管 Runner 上，固定 trigger 默认读取两个调用方，禁用依赖分析时零仓库树读取和零调用方读取，上限设为 1 时仅有一个调用方进入模型提示。三组均成功写入合成摘要和行评。[GitLab 依赖设置对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19170456516)
+
+本轮可运行的测试代码位于探针目标分支，受控模型服务、审查工作流与断言都在分支中。[GitHub 格式和确认表情探针](https://github.com/CodesSentinels/ai-reviewer-test/tree/test/ai-reviewer-330-github-dist333-formats-1221/functional-tests/reviewer-330) · [GitHub 跨文件探针](https://github.com/CodesSentinels/ai-reviewer-test/tree/test/ai-reviewer-330-github-dist333-dep-contracts-1221/functional-tests/reviewer-330) · [GitLab 格式和确认表情探针](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/tree/test/rc4/formats-ack-1221/regression) · [GitLab 依赖设置探针](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/tree/test/rc4/dependency-settings-1221/regression)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
