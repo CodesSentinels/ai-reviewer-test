@@ -4,7 +4,8 @@ import {existsSync, readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {attempt, dir, pr} from './shared.mjs'
 
-const variant = /\/scale-(small|medium|cut|large)-1221$/.exec(pr.head.ref)?.[1]
+const eventAction = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).action
+const variant = /\/scale-(small|medium|cut|large)-1221(?:-reopen)?$/.exec(pr.head.ref)?.[1]
 const log = readFileSync(join(dir, 'action.log'), 'utf8')
 const read = name => {
   const file = join(dir, name)
@@ -19,7 +20,7 @@ const traffic = read('platform.jsonl').filter(item => item.kind === 'scale-platf
 const stages = Object.fromEntries(['light', 'heavy'].map(role => [role, model.filter(item => item.role === role).length]))
 const matches = expression => expression.test(log)
 const record = {
-  variant, attempt, head: pr.head.sha, pr: pr.number, changedFiles: metadata.changed_files,
+  variant, eventAction, attempt, head: pr.head.sha, pr: pr.number, changedFiles: metadata.changed_files,
   modelCalls: model.length, stages, modelPeak: Math.max(0, ...model.map(item => item.active)),
   summaries: [...log.matchAll(/^summarize: (probe330\/[^\s]+)$/gm)].map(item => item[1]).sort(),
   reviewPaths: [...new Set(model.flatMap(item => item.file ? [item.file] : []))].sort(),
@@ -43,6 +44,11 @@ assert.ok(notes[0].body.includes(pr.head.sha))
 if (attempt > 1) {
   assert.equal(model.length, 0)
   assert.match(log, /already reviewed/)
+} else if (eventAction === 'reopened') {
+  assert.equal(record.changedFiles, 1)
+  assert.equal(record.incremental, true)
+  assert.deepEqual(record.reviewPaths, ['speed-main'])
+  assert.ok(record.inline.length >= 1)
 } else if (variant === 'small') {
   assert.equal(record.changedFiles, 1)
   assert.deepEqual(record.reviewPaths, ['speed-main'])
