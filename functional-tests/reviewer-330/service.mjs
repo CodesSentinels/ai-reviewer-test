@@ -118,7 +118,29 @@ async function model(data, chat) {
     '20-20:\n[severity: critical]\n[DEP-UNCHANGED] This existing line is outside the diff.',
     '999-999:\n[severity: critical]\n[DEP-MISSING] This line is past the end of the file.'
   ].join('\n---\n') + '\n---' : null
-  const text = dependency ?? limit ?? (file === 'noise' ? noise : file
+  const descriptions = {
+    'changed-signature': {caller: 'contract-caller.vue', previous: 'calculatePrice(cents)', updated: 'calculatePrice(cents, taxBasisPoints)',
+      range: '1-1', label: 'SIGNATURE', explanation: 'The Vue caller still supplies only cents. The new tax basis points argument changes its result.'},
+    'changed-return': {caller: 'contract-return-caller.js', previous: 'return cents + 25', updated: 'return {currency:',
+      range: '2-2', label: 'RETURN', explanation: 'The formatter adds a number to the return value. The new object breaks that caller contract.'},
+    'optional-module': {caller: 'optional-probe-caller.js', previous: "return import('./optional-present.js')",
+      updated: "return import('./optional-fixture-missing.js')", range: '2-2', label: 'OPTIONAL',
+      explanation: 'A missing optional provider can lead to the default behavior. Preserve the default fallback.'}
+  }
+  const contract = descriptions[file]
+  let contractText
+  if (contract) {
+    const {caller, previous, updated, range, label, explanation} = contract
+    const includes = snippet => message.includes(snippet)
+    const ownCaller = includes(caller)
+    const otherModeCaller = file === 'optional-module'
+      ? /contract-caller\.vue|contract-return-caller\.js/.test(message)
+      : includes('optional-probe-caller.js')
+    append('model.jsonl', {kind: 'dependency-contract', file, ownCaller, otherModeCaller,
+      previous: includes(previous), updated: includes(updated)})
+    contractText = ownCaller && includes(updated) ? range + ':\n[severity: major]\n[XDEP-' + label + '] ' + explanation + '\n---' : 'LGTM!'
+  }
+  const text = contractText ?? dependency ?? limit ?? (file === 'noise' ? noise : file
     ? (/^pad-/.test(file) ? 'LGTM!' : `2-2:\n[severity: major]\n[GH330-${file}] ${modelProbe} Verify the fixture rounding boundary.\n---`)
     : `${modelProbe} Synthetic receipt calculation summary.`)
   if (chat) {
