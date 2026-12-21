@@ -119,7 +119,13 @@ async function model(data, chat) {
   const triage = message.includes('[TRIAGE]')
     ? (message.includes('styleOrder') ? '\n[TRIAGE]: APPROVED' : '\n[TRIAGE]: NEEDS_REVIEW') : ''
   let qualityText
-  if (file === 'nits' || file === 'greeter') {
+  if (file === 'report') {
+    append('model.jsonl', {kind: 'report-context', rule: message.includes('no-unused-vars'), failure: false})
+    qualityText = [
+      '2-3:\\n[severity: major]\\n[LINT-FIRST] Remove the unused scratch amount so the pricing formula is clear.',
+      '3-3:\\n[severity: minor]\\n[LINT-SECOND] The intermediate amount is calculated but never returned.'
+    ].join('\\n---\\n') + '\\n---'
+  } else if (file === 'nits' || file === 'greeter') {
     quality('lgtm')
     qualityText = '2-2:\nLGTM!\n---'
   } else if (file === 'empty') {
