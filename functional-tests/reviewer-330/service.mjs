@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import {
-  append, attempt, dir, fixtureDir, holdCases, isCommand, modelProbe, pr, scenario,
+  append, attempt, dir, event, fixtureDir, holdCases, isCommand, modelProbe, pr, scenario,
   sourceProbe, token, usagePath
 } from './shared.mjs'
 
@@ -211,6 +211,11 @@ async function forwardGitHub(req, res, url, body) {
     ['/graphql', '/user', '/rate_limit', '/search/code'].includes(lower))) {
     res.writeHead(404, { 'content-type': 'application/json' }).end('{"message":"Outside the test repository"}')
     return
+  }
+  if (req.method === 'GET' && lower.startsWith(repoPath + '/compare/') &&
+      event.comment?.body?.includes('CONV_MISSING_DIFF')) {
+    append('platform.jsonl', {kind: 'probe-unavailable-diff'})
+    return res.writeHead(200, {'content-type': 'application/json'}).end('{"files":[],"commits":[]}')
   }
   const targetConfig = req.method === 'GET' && lower === repoPath + '/contents/.ai-reviewer.yml' &&
     url.searchParams.get('ref') === pr.base.sha

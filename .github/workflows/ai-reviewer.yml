@@ -21,8 +21,8 @@ jobs:
     if: >-
       github.repository == 'CodesSentinels/ai-reviewer-test' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.head.ref == 'test/330/core/conversation-1221' &&
-      github.event.pull_request.base.ref == 'test/ai-reviewer-330-github-dist333-conversation-1221' &&
+      github.event.pull_request.head.ref == 'test/330/core/conversation-diff-1221' &&
+      github.event.pull_request.base.ref == 'test/ai-reviewer-330-github-dist333-conversation-diff-1221' &&
       (github.event.sender.type != 'Bot' ||
        (github.event_name == 'pull_request_review_comment' &&
         contains(github.event.comment.body, '[CONV-SELF-PROBE]')))
@@ -77,10 +77,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Prepare unavailable diff context
+        run: |
+          if jq -e '.comment.body // "" | contains("CONV_MISSING_DIFF")' "$GITHUB_EVENT_PATH" > /dev/null; then
+            mkdir -p "$EVIDENCE"
+            jq '.comment.diff_hunk=""' "$GITHUB_EVENT_PATH" > "$EVIDENCE/without-diff.json"
+          fi
       - name: Start synthetic model and storage services
         env:
           STATUS_TOKEN: ${{ github.token }}
-        run: bash functional-tests/reviewer-330/start.sh
+        run: |
+          if [[ -s "$EVIDENCE/without-diff.json" ]]; then export GITHUB_EVENT_PATH="$EVIDENCE/without-diff.json"; fi
+          bash functional-tests/reviewer-330/start.sh
       - name: Run the pinned Action entry point
         env:
           GITHUB_TOKEN: ${{ steps.bot.outputs.token }}
@@ -90,12 +98,16 @@ jobs:
           CLOUD_OSS_BUCKET: ${{ vars.RUN_RECORD_OSS_BUCKET }}
           CLOUD_OSS_REGION: ${{ vars.RUN_RECORD_OSS_REGION }}
           CLOUD_OSS_PREFIX: ${{ vars.RUN_RECORD_OSS_PREFIX }}
-        run: bash functional-tests/reviewer-330/run.sh
+        run: |
+          if [[ -s "$EVIDENCE/without-diff.json" ]]; then export GITHUB_EVENT_PATH="$EVIDENCE/without-diff.json"; fi
+          bash functional-tests/reviewer-330/run.sh
       - name: Verify GitHub publication and service evidence
         if: success() || failure()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node functional-tests/reviewer-330/conversation-verify.mjs
+        run: |
+          if [[ -s "$EVIDENCE/without-diff.json" ]]; then export GITHUB_EVENT_PATH="$EVIDENCE/without-diff.json"; fi
+          node functional-tests/reviewer-330/conversation-verify.mjs
       - uses: actions/upload-artifact@v4
         if: success() || failure()
         with:

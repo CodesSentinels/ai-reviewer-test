@@ -15,11 +15,12 @@ function comments() {
 }
 const commentBody = event.comment?.body ?? ''
 const caseName = event.sender?.type === 'Bot' ? 'SELF'
-  : /\bCONV_(FIRST|SECOND|HUMAN|LONG|IGNORE|ARCHIVE|RECENT)\b/.exec(commentBody)?.[1]
+  : /\bCONV_(FIRST|SECOND|HUMAN|LONG|IGNORE|ARCHIVE|RECENT|MISSING_DIFF)\b/.exec(commentBody)?.[1]
 const published = comments()
 const result = {pr: pr.number, attempt, caseName: caseName ?? (isCommand ? 'other-comment' : 'baseline'),
   trigger: event.comment?.id, modelCalls: model.filter(item => item.kind === 'request').length,
   conversation,
+  unavailable: published.find(comment => comment.user.type === 'Bot' && comment.body.includes('未能定位关联的代码 diff'))?.id,
   seed: published.find(comment => comment.body.includes('[CONV-SELF-PROBE]'))?.id,
   replies: published.filter(comment => comment.user.type === 'Bot' && /\[CONV-ANSWER-/.test(comment.body))
     .map(comment => ({id: comment.id, parent: comment.in_reply_to_id, tag: /\[CONV-ANSWER-[A-Z]+\]/.exec(comment.body)?.[0]}))}
@@ -28,6 +29,11 @@ console.log(JSON.stringify(result))
 assert.equal(readFileSync(join(dir, 'exit'), 'utf8'), '0')
 if (!isCommand) {
   assert.ok(result.seed, 'Expected a controlled review finding')
+} else if (caseName === 'MISSING_DIFF') {
+  assert.equal(result.modelCalls, 0)
+  assert.equal(event.comment.diff_hunk, '')
+  assert.match(readFileSync(join(dir, 'platform.jsonl'), 'utf8'), /probe-unavailable-diff/)
+  assert.ok(result.unavailable, 'Expected a diagnostic reply without claiming to read the diff')
 } else if (['SELF', 'IGNORE', 'ARCHIVE', 'RECENT'].includes(caseName)) {
   assert.equal(result.modelCalls, 0)
   assert.match(log, /no bot mention|bot comment|comment from bot|ignored.*[Bb]ot/)
