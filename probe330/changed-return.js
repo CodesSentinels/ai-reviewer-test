@@ -1,3 +1,3 @@
 export function readablePrice(cents) {
-  return cents + 25
+  return {currency: 'USD', cents: cents + 25}
 }
