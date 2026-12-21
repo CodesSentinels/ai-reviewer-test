@@ -157,4 +157,8 @@ GitHub 实测了 1、12、81 文件的 PR。独立 reviewer 作业耗时分别�
 
 GitHub #463 的 Files API 返回 305 个实际变更文件，Compare API 返回 300 个。首次摘要展示 300 个文件，并单独报告 296 个被 max_files 排除，另外 5 个 Compare 未返回的文件没有在摘要中注明。作业日志记录截断。后续专门修改其中一个遗漏文件时，增量审查正确发布该文件的行评，继续使用首次摘要。[首次截断对照](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50723614720) · [遗漏文件的后续增量](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50723749654)
 
+GitHub 两种 debug 配置均在 reviewer 原始日志上验证模型和平台报错的脱敏，认证值、令牌、模型密钥及敏感 URL 参数值均未出现，普通请求编号仍保留。工作流的 `GITHUB_TOKEN` 仅有三项必要权限，实际发布了摘要和行评。中文探针也验证了 PR 正文内的发布说明和原正文保留。[debug=true](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50724629764) · [debug=false](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50724635080) · [中文摘要、行评和发布说明](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50724762598)
+
+GitLab.com 托管 Runner 使用 Node 24 运行固定 trigger 的六组合成事件。缺少模型配置、未捕获异常及未处理 Promise 拒绝返回 1，无关事件返回 0，均无模型调用或 MR 写入。两种 debug 配置通过凭据值脱敏检查。GitHub 和 GitLab 的日志仍保留带遮罩的 `Authorization` 字段，因此 FT-231 记为部分通过。GitLab 的语言路由及合成发布已验证，真实 MR 发布待补。[GitLab 作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19168215080)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
