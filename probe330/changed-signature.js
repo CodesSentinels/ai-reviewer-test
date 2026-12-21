@@ -1,3 +1,3 @@
-export function calculatePrice(cents) {
-  return cents + 5
+export function calculatePrice(cents, taxBasisPoints) {
+  return cents + Math.round(cents * taxBasisPoints / 10000)
 }
