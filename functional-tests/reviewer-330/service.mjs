@@ -1,3 +1,4 @@
+import {diagnostic} from './diagnostic-canaries.mjs'
 import {createHash} from 'node:crypto'
 import { createServer } from 'node:http'
 import { mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs'
@@ -99,6 +100,16 @@ async function model(data, chat) {
   await hold(file)
   if (isError) return [429, { error: { type: 'rate_limit_error', message: `${modelProbe} ${token}` } }]
 
+  const lang = /language with ISO code:\s*(zh-CN|en-US)/.exec(data.instructions ?? '')?.[1] ?? null
+  append('model.jsonl', {kind: 'diagnostic-model', lang})
+  if (file === 'log-failure') {
+    return [400, {error: {message: diagnostic('RC4_MODEL_DIAGNOSTIC'), type: 'invalid_request_error'}}]
+  }
+  const localized = file === 'log-control'
+    ? ('2-2:\n[severity: major]\n' + (lang === 'zh-CN' ? '请核对取整行为。' : 'Check the rounding behavior.') + '\n---')
+    : file == null
+      ? (lang === 'zh-CN' ? '本次变更更新了定价规则。' : 'This change updates the pricing rule.')
+      : null
   const attempts = file == null ? 0 : (qualityAttempts.get(file) ?? 0) + 1
   if (file != null) qualityAttempts.set(file, attempts)
   const failureStatus = file === 'rate-limit' ? 429 : file === 'upstream' ? 503 : null
@@ -150,7 +161,7 @@ async function model(data, chat) {
     const reference = createHash('sha256').update(`fixture line ${label}`).digest('hex')
     return `${line}-${line}:\n[severity: ${severity}]\n[CAP-${label}] Verify this independent fixture line. Reference ${reference}.`
   }).join('\n---\n') + '\n---' : null
-  const text = qualityText ?? limit ?? (file === 'noise' ? noise : file
+  const text = localized ?? qualityText ?? limit ?? (file === 'noise' ? noise : file
     ? (/^pad-/.test(file) ? 'LGTM!' : `2-2:\n[severity: major]\n[GH330-${file}] ${modelProbe} Verify the fixture rounding boundary.\n---`)
     : `${modelProbe} Synthetic receipt calculation summary.`)
   if (chat) {
@@ -187,10 +198,10 @@ async function forwardGitHub(req, res, url, body) {
   }
   const targetConfig = req.method === 'GET' && lower === repoPath + '/contents/.ai-reviewer.yml' &&
     url.searchParams.get('ref') === pr.base.sha
-  if (targetConfig && scenario === 'config-error') {
+  if (targetConfig) {
     append('platform.jsonl', { kind: 'config-error', status: 503, base: pr.base.sha })
-    res.writeHead(503, { 'content-type': 'application/json' })
-      .end('{"message":"GH330 simulated target configuration service failure"}')
+    res.writeHead(403, { 'content-type': 'application/json' })
+      .end(JSON.stringify({message: diagnostic('RC4_PLATFORM_DIAGNOSTIC')}))
     return
   }
   const headers = Object.fromEntries(['authorization', 'accept', 'content-type', 'if-none-match', 'user-agent']

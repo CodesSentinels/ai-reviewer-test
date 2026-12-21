@@ -1,14 +1,16 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import {markers} from './diagnostic-canaries.mjs'
 import { dir, scenario, attempt, token, usagePath, noConfigCases } from './shared.mjs'
 
 const modelUrl = 'http://127.0.0.1:8730/v1'
 const inputs = {
   ...JSON.parse(readFileSync(join(dir, 'inputs.json'), 'utf8')),
-  bot_github_login: 'codesentinel-review-bot[bot]',
+  bot_github_login: 'github-actions[bot]',
   debug: 'true',
-  review_simple_changes: 'false',
+  language: 'zh-CN',
+  review_simple_changes: 'true',
   review_comment_lgtm: 'false',
   disable_release_notes: 'true',
   max_review_comments: '5',
@@ -39,6 +41,7 @@ const env = {
   NODE_OPTIONS: `--require=${resolve('functional-tests/reviewer-330/observe.cjs')}`,
   GITHUB_API_URL: 'http://127.0.0.1:8730/github',
   OPENAI_API_KEY: token,
+  FIXTURE_REDACTION_TOKEN: markers.literal,
   PROBE_MODEL_KEY: token,
   AI_REVIEWER_LIGHT_MODEL: legacy ? '' : scenario === 'bad-light' ? '{' : model('light'),
   AI_REVIEWER_HEAVY_MODEL: legacy ? '' : scenario === 'bad-heavy' ? '{' : model('heavy'),
