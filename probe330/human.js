@@ -1,3 +1,3 @@
 export function totalWithFee(amount) {
-  return Math.round(amount * 1.10)
+  return Math.round(amount * 1.25)
 }
