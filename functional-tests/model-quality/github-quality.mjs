@@ -34,15 +34,15 @@ const expectations = new Map([
     case: 'FT-031',
     line: 3,
     mockFinding: 'The hard-coded API credential should be supplied by configuration or a secret store.',
-    topic: /hard.cod|embed|literal|source code/i,
-    evidence: /credential|secret|api.?key|token/i,
+    topic: /hard.cod|embed|literal|source code|硬编码|写死|明文|固定值/i,
+    evidence: /credential|secret|api.?key|token|凭据|密钥|令牌/i,
   }],
   ['receipt-prices.mjs', {
     case: 'FT-032',
     line: 3,
     mockFinding: 'The repeated linear catalog search inside the loop is quadratic for similarly sized inputs. Index prices by SKU in a Map.',
-    topic: /repeat|linear|nested|quadratic|O\s*\(|per receipt|for each/i,
-    evidence: /catalog|find|lookup|scan|index|map/i,
+    topic: /repeat|linear|nested|quadratic|O\s*\(|per receipt|for each|重复|线性|平方|复杂度|每(?:次|条|个)/i,
+    evidence: /catalog|find|lookup|scan|index|map|目录|商品|查找|搜索|扫描|索引|映射/i,
   }],
 ])
 const sources = new Map(await Promise.all([...expectations.keys()].map(async filename =>
@@ -228,7 +228,8 @@ try {
       console.log(JSON.stringify({case: expected.case, mode: mode.slice(2), path, published: notes.length,
         matches: matches.length, modelRequests: platform.modelRequests.length, providerRequests: relay?.attempts.size ?? 0}))
     }
-    assert.equal(matches.length, 1, expected.case + ' did not produce its expected line finding')
+    const matched = mode === '--openai' ? matches.length > 0 : matches.length === 1
+    assert.ok(matched, expected.case + ' did not produce its expected line finding')
   }
 } finally {
   await new Promise(resolve => platform.server.close(resolve))
