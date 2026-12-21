@@ -1,0 +1,58 @@
+name: Fixed rc.4 review prompt boundary
+
+on:
+  push:
+    branches: [test/rc4/prompt-boundary-1221]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.repository == 'CodesSentinels/ai-reviewer-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - id: checkout-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: CodesSentinels
+          repositories: ai-reviewer
+      - uses: actions/checkout@v4
+        with:
+          repository: CodesSentinels/ai-reviewer
+          ref: 478943c50eef8c1ae7bec3f09318421084bc4944
+          token: ${{ steps.checkout-token.outputs.token }}
+          path: .reviewer
+          persist-credentials: false
+      - name: Verify and package the fixed action
+        run: |
+          test "$(git -C .reviewer rev-parse HEAD)" = 478943c50eef8c1ae7bec3f09318421084bc4944
+          tar -czf "$RUNNER_TEMP/fixed-reviewer.tgz" --exclude='dist/gitlab-trigger' --exclude='dist/lint-report' -C .reviewer action.yml dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixed-reviewer
+          path: ${{ runner.temp }}/fixed-reviewer.tgz
+          retention-days: 2
+  verify:
+    runs-on: ubuntu-latest
+    needs: package
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: fixed-reviewer
+          path: ${{ runner.temp }}
+      - name: Check the model request boundary using benign receipt fixtures
+        run: |
+          mkdir "$RUNNER_TEMP/isolated-reviewer"
+          tar -xzf "$RUNNER_TEMP/fixed-reviewer.tgz" -C "$RUNNER_TEMP/isolated-reviewer"
+          node functional-tests/prompt-boundary/github-boundary.mjs "$RUNNER_TEMP/isolated-reviewer"
