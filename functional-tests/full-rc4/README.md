@@ -11,7 +11,7 @@ node functional-tests/full-rc4/coverage.mjs B4
 node functional-tests/full-rc4/coverage.mjs --json
 ```
 
-`legacy-catalog.tsv` 继承测试库 `191d00342441dc5f2f745dde7fa7d06d87744419` 上的 226 条 FT 用例定义，历史结论不带入。各 FT 的前置条件和夹具见[固定版本的用例目录](https://github.com/CodesSentinels/ai-reviewer-test/tree/c58424f424405ef83d478b92d103a6e8df1bda8f/functional-tests/ai-reviewer-fixtures)。适用范围为 GitHub 197 格、公网 GitLab 222 格。GitLab 的替代场景以既有 GitLab 清单和实际能力为准。 `supplemental.tsv` 补上 #330 现有 A1–A14、B1–B26、工程门禁和 evals 入口。FT 与发布矩阵有重合，分别统计。
+`legacy-catalog.tsv` 继承测试库 `191d00342441dc5f2f745dde7fa7d06d87744419` 上的 226 条 FT 用例定义，历史结论不带入。各 FT 的前置条件和夹具见[固定版本的用例目录](https://github.com/CodesSentinels/ai-reviewer-test/tree/c58424f424405ef83d478b92d103a6e8df1bda8f/functional-tests/ai-reviewer-fixtures)。适用范围为 GitHub 197 格、公网 GitLab 219 格。GitLab 的替代场景以既有 GitLab 清单和实际能力为准。 `supplemental.tsv` 补上 #330 现有 A1–A14、B1–B26、工程门禁和 evals 入口。FT 与发布矩阵有重合，分别统计。
 
 `evidence.tsv` 按用例、平台保存本轮的状态、验证方式、完整 SHA、证据链接和可解释判定。CLI 拒绝重复、未知用例和跨版本证据。端到端、指定模拟验收、局部验证分开记账。完整矩阵的通过数以实际逐格证据为准。
 
@@ -198,5 +198,7 @@ GitLab.com 的独立 lint 作业使用固定 rc.4 构建的共享组件。Semgre
 GitLab.com 的固定 trigger 使用合成评论历史验证了速率限制。第 10 条 help 获准，第 11 条产生 RATE_LIMITED 回执和重试时间，两个独立范围对照仍正常回复。真实 MR 对照待补。[速率限制作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19172154045)
 
 固定 rc.4 的 GitHub workflow 安全套件 52 项断言通过，覆盖只读扫描作业、审查作业检出可信默认分支和 JSON 工件隔离。GitLab.com 固定 trigger 收到合成 fork MR Open Hook 后前置拒绝，零平台请求；同仓库对照照常完成身份和项目预检后由受控的无效模型配置结束。真实 fork PR/MR 和工件的端到端证据仍待补。[GitHub 工作流检查](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50755041309) · [GitLab fork 对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19172232723) · [GitLab 独立报告校验](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19172130026)
+
+固定 rc.4 的发布判断、版本阻塞项和性能取证范围已汇总到[发布验收报告](RELEASE-ASSESSMENT.md)。
 
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
