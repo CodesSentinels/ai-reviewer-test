@@ -128,7 +128,7 @@ async function model(data, chat) {
   } else if (file === 'model-format') {
     quality('malformed-text')
     qualityText = 'Unknown line range. This fixture has no valid review record.'
-  } else if (file === 'speed-main') {
+  } else if (file === 'z-unlisted') {
     qualityText = '2-2:\n[severity: major]\n[SCALE-MAIN] Verify the target basis-point amount.\n---'
   } else if (file != null && file.startsWith('speed-')) {
     qualityText = 'LGTM!'

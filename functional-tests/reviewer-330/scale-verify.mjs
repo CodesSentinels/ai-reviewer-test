@@ -4,7 +4,7 @@ import {existsSync, readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {attempt, dir, pr} from './shared.mjs'
 
-const variant = /\/scale-(small|medium|cut|large)-1221$/.exec(pr.head.ref)?.[1]
+const variant = /\/scale-(small|medium|cut|large|cap)-1221$/.exec(pr.head.ref)?.[1]
 const log = readFileSync(join(dir, 'action.log'), 'utf8')
 const read = name => {
   const file = join(dir, name)
@@ -43,6 +43,20 @@ assert.ok(notes[0].body.includes(pr.head.sha))
 if (attempt > 1) {
   assert.equal(model.length, 0)
   assert.match(log, /already reviewed/)
+} else if (variant === 'cap') {
+  assert.equal(record.changedFiles, 305)
+  assert.match(log, /compare returned 300 files \(API limit 300\)/)
+  if (record.incremental) {
+    assert.deepEqual(record.reviewPaths, ['z-unlisted'])
+    assert.deepEqual(record.summaries, ['probe330/z-unlisted.js'])
+    assert.equal(record.inline.length, 1)
+    assert.equal(record.inline[0].path, 'probe330/z-unlisted.js')
+  } else {
+    assert.equal(record.initial, true)
+    assert.equal(record.inline.length, 0)
+    assert.equal(record.summaries.length, 4)
+    assert.equal(record.visibleSkipped, true)
+  }
 } else if (variant === 'small') {
   assert.equal(record.changedFiles, 1)
   assert.deepEqual(record.reviewPaths, ['speed-main'])

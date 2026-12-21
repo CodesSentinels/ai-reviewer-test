@@ -13,7 +13,7 @@ const inputs = {
   github_concurrency_limit: '2',
   initial_pr_summary_only: 'true',
   warn_files: '25',
-  max_files: '0',
+  max_files: '4',
   review_comment_lgtm: 'false',
   disable_release_notes: 'true',
   max_review_comments: '5',
