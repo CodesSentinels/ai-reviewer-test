@@ -165,4 +165,8 @@ GitHub #412 重复暂停和恢复分别只变更一次状态。邮箱和相似�
 
 GitHub #469 的真实 reopened 事件启动固定 reviewer，已审 HEAD 被去重，模型、摘要和行评均无重复写入。GitLab.com 托管 Runner 验证固定 trigger 对陈旧 update 零写入，对携带旧 HEAD 的 reopen 使用最新 HEAD 执行增量并原地更新摘要。[GitHub 重开](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50725999679) · [GitLab 对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19168318274)
 
+GitHub #470 与 GitLab.com 隔离作业对照了四种模型输出。标准行范围格式无论是否放入 Markdown 代码围栏，都能在第 2 行发布；裸 JSON 和带围栏的 JSON 都未生成行评，已有行评和摘要仍发布。FT-225 明确指定带围栏的 JSON，因此两端记为失败。两个平台也在 Runner 内检查原始审查日志的已配置虚构模型凭据，GitHub 额外检查审查实际使用的安装令牌，结果均未出现其原值。[GitHub 格式与日志作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50740357095) · [GitLab 格式与日志作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19170336678)
+
+GitHub 行级 help 禁用确认表情时正常回复，Reactions API 返回空，日志仍显示发送了早期确认。默认配置的对照有 rocket。GitLab.com 合成 MR 在禁用确认后仍设置独立的 thumbsup 完成标记。相同顶层 help 事件重投后两端均保留单一回复，行级自由问答重复投递仍会重复回复。GitLab 合成 bot 自评论被忽略，真实固定版事件待补。[GitHub 禁用作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50740450366) · [GitHub 默认对照](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50725749100) · [GitHub 重投](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50725749100/attempts/2) · [GitLab 对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19170336678) · [GitHub 行级重投](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50717985151/attempts/2) · [GitLab 行级重投](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19167492703)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
