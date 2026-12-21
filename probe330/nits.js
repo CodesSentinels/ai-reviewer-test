@@ -1,4 +1,4 @@
 export function formatOrder(amount) {
-  const styleOrder = amount.toFixed(2)
-  return styleOrder
+  const styleOrderLabel = amount.toFixed(2)
+  return styleOrderLabel
 }
