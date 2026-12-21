@@ -1,0 +1,38 @@
+name: Fixed rc.4 workflow isolation checks
+
+on:
+  push:
+    branches: [test/rc4/workflow-boundaries-1221]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.repository == 'CodesSentinels/ai-reviewer-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - id: checkout-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: CodesSentinels
+          repositories: ai-reviewer
+      - uses: actions/checkout@v4
+        with:
+          repository: CodesSentinels/ai-reviewer
+          ref: 478943c50eef8c1ae7bec3f09318421084bc4944
+          token: ${{ steps.checkout-token.outputs.token }}
+          path: .reviewer
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify the pinned workflow's trust boundaries
+        working-directory: .reviewer
+        run: |
+          test "$(git rev-parse HEAD)" = 478943c50eef8c1ae7bec3f09318421084bc4944
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/jest --runInBand --runTestsByPath __tests__/workflow-security.test.ts
