@@ -29,6 +29,16 @@ const state = (platform, value) => [
 const foreignBlock = state('gitlab', 'paused')
 const oldBody = ['Marker isolation fixture', foreignBlock, state('github', 'active')].join('\n\n')
 const expectedBody = oldBody.replace(state('github', 'active'), state('github', 'paused'))
+const foreignSummary = [
+  '<!-- ai-reviewer:gitlab:summarize -->',
+  'Original foreign summary',
+  '<!-- ai-reviewer:gitlab:raw-summary-start -->',
+  '<!--',
+  'Foreign summary marker fixture',
+  '-->',
+  '<!-- ai-reviewer:gitlab:raw-summary-end -->'
+].join('\n')
+const summaryMarker = '<!-- ai-reviewer:github:raw-summary-start -->'
 
 function feed(test) {
   const actor = {id: test.actor === author.login ? author.id : 12, login: test.actor, type: 'User'}
@@ -43,7 +53,7 @@ function feed(test) {
   const original = {id: 99, body: '@ai-reviewer ' + test.command, user: actor, created_at: timestamp}
   const event = {action: 'created', issue: {...pr, pull_request: {url: 'http://127.0.0.1/fixture-pull'}},
     comment: original, sender: actor, repository: {name: 'fixture-repo', full_name: project}}
-  const comments = [original]
+  const comments = [original, {id: 75, body: foreignSummary, user: reviewerUser, created_at: timestamp}]
   const reviews = []
   const findings = []
   const requests = []
@@ -132,11 +142,11 @@ function feed(test) {
     return send(404, {message: 'Unknown synthetic endpoint'})
   })
   return {event, server, comments, findings, requests, actor,
-    stats: () => ({modelCalls, descriptionWrites, resolvedThreads, exactExpectedBody: pr.body === expectedBody})}
+    stats: () => ({modelCalls, descriptionWrites, resolvedThreads, exactExpectedBody: pr.body === (test.effect === 'pause' ? expectedBody : oldBody)})}
 }
 
 try {
-  for (const test of cases.filter(test => test.name === 'write-pause')) {
+  for (const test of cases.filter(test => ['write-pause', 'author-summary'].includes(test.name))) {
     const platform = feed(test)
     await new Promise((start, fail) => platform.server.listen(0, '127.0.0.1', start).once('error', fail))
     const origin = 'http://127.0.0.1:' + platform.server.address().port
@@ -167,12 +177,14 @@ try {
       const record = {name: test.name, role: test.role, checked: platform.requests.some(([, route]) => route === lookup),
         executed: observed.kind === 'executed', allowed: observed.ok === true,
         queryFailed: /fail closed/i.test(log), diagnosticReply: replies.some(note => note.body.includes('查询失败')),
-        replies: replies.length, summaries: platform.comments.filter(note => note.body.includes('raw-summary-start')).length,
-        lineFindings: platform.findings.filter(note => note.body.includes(marker)).length, ...platform.stats()}
+        replies: replies.length, summaries: platform.comments.filter(note => note.body.includes(summaryMarker)).length,
+        lineFindings: platform.findings.filter(note => note.body.includes(marker)).length,
+        foreignSummaryUnchanged: platform.comments.find(note => note.id === 75)?.body === foreignSummary, ...platform.stats()}
       console.log(JSON.stringify(record))
       try {
         check(test, record)
         assert.equal(record.exactExpectedBody, true)
+        assert.equal(record.foreignSummaryUnchanged, true)
       } catch (error) {
         console.error(JSON.stringify({case: test.name, requests: platform.requests, diagnostic: log.split('\n')
           .filter(line => /dispatcher outcome|failed|unsupported|no changed|aborted/i.test(line)).slice(-10)}))
