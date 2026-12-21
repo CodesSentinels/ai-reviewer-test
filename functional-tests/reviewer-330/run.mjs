@@ -8,7 +8,7 @@ const inputs = {
   ...JSON.parse(readFileSync(join(dir, 'inputs.json'), 'utf8')),
   bot_github_login: 'codesentinel-review-bot[bot]',
   debug: 'true',
-  review_simple_changes: 'false',
+  review_simple_changes: 'true',
   review_comment_lgtm: 'false',
   disable_release_notes: 'true',
   max_review_comments: '5',
@@ -16,6 +16,7 @@ const inputs = {
   enable_dependency_analysis: 'false',
   enable_shell: String(scenario === 'tools'),
   enable_lint_tools: 'false',
+  lint_report_path: process.env.REPORT_MODE === 'report' ? join(process.env.RUNNER_TEMP, 'lint-artifact/report.json') : '',
   openai_base_url: modelUrl,
   openai_timeout_ms: '300000',
   openai_retries: '0'
