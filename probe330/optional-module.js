@@ -1,3 +1,3 @@
 export async function loadPriceProvider() {
-  return import('./optional-present.js').catch(() => ({cents: 200}))
+  return import('./optional-fixture-missing.js').catch(() => ({cents: 200}))
 }
