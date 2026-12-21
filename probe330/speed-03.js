@@ -1,10 +1,10 @@
-export const scale00 = 0
-export const scale01 = 1
-export const scale02 = 2
-export const scale03 = 3
-export const scale04 = 4
-export const scale05 = 5
-export const scale06 = 6
+export const scale00 = 500
+export const scale01 = 501
+export const scale02 = 502
+export const scale03 = 503
+export const scale04 = 504
+export const scale05 = 505
+export const scale06 = 506
 export const scale07 = 7
 export const scale08 = 8
 export const scale09 = 9
