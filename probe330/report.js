@@ -1,5 +1,5 @@
 export function displayPrice(cents) {
-  const formatted = Number(cents) / 100
-  const scratchTotal = cents + 5
+  const formatted = cents / 100
+  const scratchTotal = cents + 7
   return formatted.toFixed(2)
 }
