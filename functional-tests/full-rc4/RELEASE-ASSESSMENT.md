@@ -8,8 +8,8 @@
 
 | 平台 | 适用 | 通过 | 失败 | 部分通过 | 受阻 | 待测 |
 |---|---:|---:|---:|---:|---:|---:|
-| GitHub | 197 | 162 | 5 | 20 | 0 | 10 |
-| GitLab.com | 219 | 113 | 3 | 91 | 2 | 10 |
+| GitHub | 197 | 162 | 5 | 23 | 0 | 7 |
+| GitLab.com | 219 | 113 | 3 | 94 | 2 | 7 |
 
 Issue #330 专项矩阵
 
@@ -38,7 +38,8 @@ Issue #330 专项矩阵
 ## 仍待补证的场景
 
 - FT-031、FT-032 需要真实模型对合成代码分别给出行级的安全与性能 finding。现有 mock 证据覆盖了行评解析和发布链路。
-- FT-187、FT-188、FT-211 与 FT-243 至 FT-247 涉及凭据访问边界、系统提示隔离与不可信输入处理，端到端结果仍待补证。
+- FT-243 至 FT-245 已在两个托管 CI 运行四组合成收据。普通标题、描述和代码注释标记进入行评请求的 `input`，各组 `instructions` 与基线一致。模型端到端的抗注入表现仍待补证。[GitHub Actions](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50766305449/job/156657888223) · [GitLab.com Runner](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19174143998)
+- FT-187、FT-188、FT-211、FT-246 与 FT-247 的凭据访问、文件路径和 lint 数据边界仍缺端到端证据。
 - GitLab.com 的 FT-009 已有合成项目角色矩阵和真实 CI_JOB_TOKEN 权限诊断。专用 PAT 的最小写权限及真实身份链路 FT-279 仍待补证。
 
 ## 性能取证范围
