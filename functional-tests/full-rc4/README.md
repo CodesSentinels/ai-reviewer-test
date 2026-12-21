@@ -181,4 +181,8 @@ GitHub #412 与 GitLab.com !49 的真实历史回执验证了作者命令。GitH
 
 GitHub #412 已完成真实 Triage 和 Read 正向对照。masonwood-bytes 的 REST 角色为 Triage，在旧 permission 字段显示 read 的情况下仍获得配置。syzhangzhinan 的角色为 Read，收到帮助和权限说明。两位均为非 PR 作者，固定 rc.4 原生作业均成功。[Triage 配置回执](https://github.com/CodesSentinels/ai-reviewer-test/pull/412#issuecomment-7904486764) · [Triage 作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50748269857) · [Read 帮助回执](https://github.com/CodesSentinels/ai-reviewer-test/pull/412#issuecomment-7904371992) · [Read 作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50747481602)
 
+固定版在 GitHub 与 GitLab.com 托管作业上验证了搜索工具和来源参数随开关生效。受控搜索响应只把来源域名写入行评。提供者返回搜索失败及降级文本时，摘要和该文件的行评保留。提供者以 HTTP 400 拒绝搜索请求时，摘要和其他文件的行评保留，受影响文件没有自动切换到无搜索模式重审。FT-182 因此记录为部分通过。搜索返回和写入均使用隔离平台与受控模型。[GitHub 作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50750885282) · [GitLab.com 作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19171699166)
+
+GitHub 的固定 Action 打包和无真实凭据运行分属两个作业。隔离 shell 对照验证了普通输出、超时、输出预算及虚构值脱敏。GitLab trigger 强制不提供 shell 工具，因此启用后才有意义的 FT-184 至 FT-186 仅适用 GitHub。FT-183 常规对照在两平台均无声明和执行记录。固定版源代码的执行边界缺少对禁用设置的独立校验，FT-183 保留部分通过。[固定版源码](https://github.com/CodesSentinels/ai-reviewer/blob/478943c50eef8c1ae7bec3f09318421084bc4944/src/bot.ts) · [GitHub 工具探针代码](https://github.com/CodesSentinels/ai-reviewer-test/tree/test/rc4/tool-options-1221/functional-tests/tool-options) · [GitLab.com 工具探针代码](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/tree/test/rc4/tool-options-1221/regression)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
