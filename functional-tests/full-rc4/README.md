@@ -193,4 +193,8 @@ GitLab.com 托管 Runner 的固定版输出探针使用受控模型和合成 MR�
 
 GitLab 身份作业核对了用户指定的 GitLab.com subgroup 项目、完整 rc.4 提交校验和及多级项目路径。合成 bot 名不一致时告警，三种无效 host 设置均在发出请求前结束。真实历史作业的 CI_JOB_TOKEN 明确报告角色和写入限制，身份查询收到 401。上游 develop 解析为 `eae5309c22ad780ab174af16f796aebb57bf391a`，本轮 reviewer 固定于 rc.4 `478943c50eef8c1ae7bec3f09318421084bc4944`。[项目与 host 校验](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19171942463) · [真实 CI_JOB_TOKEN 作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19108360576) · [上游 develop 提交](https://github.com/CodesSentinels/ai-reviewer/commit/eae5309c22ad780ab174af16f796aebb57bf391a)
 
+GitLab.com 的独立 lint 作业使用固定 rc.4 构建的共享组件。Semgrep 1.95.0 在启用后命中本地规则，更换规则后找不到匹配。显式版本覆盖使真实 ESLint 9.39.1 和 Semgrep 1.95.0 与报告版本一致。报告解析器拒绝无效顶层结构，过滤非法路径、严重级别和行列号，将 501 条记录截为 500 条。两条关联同一 lint finding 的模型意见合并，保留两段原文和独立意见。固定 GitLab trigger 仍禁止内置 lint、未读取外部报告，相关 MR 端到端用例保留部分通过或受阻。[Semgrep 作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19172130028) · [ESLint 作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19172130027) · [报告和合并作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19172130026) · [可运行探针](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/tree/test/rc4/gitlab-lint-components-1221/regression/lint-components)
+
+GitLab.com 的固定 trigger 使用合成评论历史验证了速率限制。第 10 条 help 获准，第 11 条产生 RATE_LIMITED 回执和重试时间，两个独立范围对照仍正常回复。真实 MR 对照待补。[速率限制作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19172154045)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
