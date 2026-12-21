@@ -99,6 +99,29 @@ async function model(data, chat) {
   await hold(file)
   if (isError) return [429, { error: { type: 'rate_limit_error', message: `${modelProbe} ${token}` } }]
 
+  let conversationText
+  if (message.includes('## Diff being commented on') && message.includes('## The comment/request')) {
+    const current = message.split('## The comment/request that you need to directly reply to').at(-1)
+    const turn = /\bCONV_(FIRST|SECOND|HUMAN|LONG)\b/.exec(current)?.[1] ?? 'unexpected'
+    const context = {
+      turn,
+      lineDiff: /## Diff being commented on\s*[\s\S]*?Math\.round\(amount \* 1\.25\)/.test(message),
+      previousAnswer: message.includes('[CONV-ANSWER-FIRST]'),
+      botFinding: message.includes('[CONV-SELF-PROBE]'),
+      humanRoot: message.includes('CONV_HUMAN_ROOT'),
+      omitted: /较早的 \d+ 条对话已省略/.test(message),
+      old: message.includes('CONV_ARCHIVE_OLD'),
+      recent: message.includes('CONV_RECENT_NOTE')
+    }
+    append('model.jsonl', {kind: 'conversation', ...context})
+    const answers = {
+      FIRST: context.lineDiff && context.botFinding ? '这一行先乘以 1.25 再取整，100 分会得到 125 分。' : null,
+      SECOND: context.lineDiff && context.previousAnswer ? '沿用上一轮的 1.25 倍系数，200 分得到 250 分。' : null,
+      HUMAN: context.lineDiff && context.humanRoot ? '这里的差异把系数从 1.10 改成了 1.25。' : null,
+      LONG: context.lineDiff && context.omitted && !context.old && context.recent ? '结合最近补充和这一行，100 分乘以 1.25 后是 125 分。' : null
+    }
+    conversationText = answers[turn] == null ? '[CONV-CONTEXT-MISSING]' : '[CONV-ANSWER-' + turn + '] ' + answers[turn]
+  }
   const attempts = file == null ? 0 : (qualityAttempts.get(file) ?? 0) + 1
   if (file != null) qualityAttempts.set(file, attempts)
   const failureStatus = file === 'rate-limit' ? 429 : file === 'upstream' ? 503 : null
@@ -119,7 +142,11 @@ async function model(data, chat) {
   const triage = message.includes('[TRIAGE]')
     ? (message.includes('styleOrder') ? '\n[TRIAGE]: APPROVED' : '\n[TRIAGE]: NEEDS_REVIEW') : ''
   let qualityText
-  if (file === 'nits' || file === 'greeter') {
+  if (file === 'dialogue') {
+    qualityText = '2-2:\n[severity: major]\n[CONV-SELF-PROBE] @ai-reviewer 请确认这个定价系数。\n---'
+  } else if (file === 'human') {
+    qualityText = '2-2:\nLGTM!\n---'
+  } else if (file === 'nits' || file === 'greeter') {
     quality('lgtm')
     qualityText = '2-2:\nLGTM!\n---'
   } else if (file === 'empty') {
@@ -150,7 +177,7 @@ async function model(data, chat) {
     const reference = createHash('sha256').update(`fixture line ${label}`).digest('hex')
     return `${line}-${line}:\n[severity: ${severity}]\n[CAP-${label}] Verify this independent fixture line. Reference ${reference}.`
   }).join('\n---\n') + '\n---' : null
-  const text = qualityText ?? limit ?? (file === 'noise' ? noise : file
+  const text = conversationText ?? qualityText ?? limit ?? (file === 'noise' ? noise : file
     ? (/^pad-/.test(file) ? 'LGTM!' : `2-2:\n[severity: major]\n[GH330-${file}] ${modelProbe} Verify the fixture rounding boundary.\n---`)
     : `${modelProbe} Synthetic receipt calculation summary.`)
   if (chat) {

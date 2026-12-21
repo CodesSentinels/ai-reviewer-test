@@ -8,7 +8,7 @@ const inputs = {
   ...JSON.parse(readFileSync(join(dir, 'inputs.json'), 'utf8')),
   bot_github_login: 'codesentinel-review-bot[bot]',
   debug: 'true',
-  review_simple_changes: 'false',
+  review_simple_changes: 'true',
   review_comment_lgtm: 'false',
   disable_release_notes: 'true',
   max_review_comments: '5',

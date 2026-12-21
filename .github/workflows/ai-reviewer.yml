@@ -21,9 +21,11 @@ jobs:
     if: >-
       github.repository == 'CodesSentinels/ai-reviewer-test' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.head.ref == 'test/330/core/quality-base-1221' &&
-      github.event.pull_request.base.ref == 'test/ai-reviewer-330-github-dist333-quality-base-1221' &&
-      github.event.sender.type != 'Bot'
+      github.event.pull_request.head.ref == 'test/330/core/conversation-1221' &&
+      github.event.pull_request.base.ref == 'test/ai-reviewer-330-github-dist333-conversation-1221' &&
+      (github.event.sender.type != 'Bot' ||
+       (github.event_name == 'pull_request_review_comment' &&
+        contains(github.event.comment.body, '[CONV-SELF-PROBE]')))
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -93,7 +95,7 @@ jobs:
         if: success() || failure()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node functional-tests/reviewer-330/quality-verify.mjs
+        run: node functional-tests/reviewer-330/conversation-verify.mjs
       - uses: actions/upload-artifact@v4
         if: success() || failure()
         with:
