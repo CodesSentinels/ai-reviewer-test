@@ -9,6 +9,7 @@ const inputs = {
   bot_github_login: 'codesentinel-review-bot[bot]',
   debug: 'true',
   review_simple_changes: 'true',
+  review_comment_lgtm: 'false',
   disable_release_notes: 'true',
   max_review_comments: '5',
   enable_web_search: 'false',
@@ -16,8 +17,8 @@ const inputs = {
   enable_shell: String(scenario === 'tools'),
   enable_lint_tools: 'false',
   openai_base_url: modelUrl,
-  openai_timeout_ms: '300000',
-  openai_retries: '0'
+  openai_timeout_ms: '1500',
+  openai_retries: '1'
 }
 const model = role => JSON.stringify({
   provider: scenario === 'router' ? 'deepseek' : 'openai-compatible',
