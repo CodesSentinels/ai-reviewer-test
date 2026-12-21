@@ -151,4 +151,10 @@ GitHub #455–#457 将无业务密钥的 ESLint 作业与审查作业分开。li
 
 GitHub 与 GitLab.com 的独立 lint CLI 均运行真实工具，无 ESLint 或 TypeScript 配置时仍保留 Biome 发现。注入安装退出 23 或 ESLint 版本探测超时后，CLI 仍生成合法报告。GitHub 另验证了显式 `eslint_version: 9.39.1` 的实际安装与结果版本。GitLab 固定 trigger 强制关闭内置 lint，实际不加载通过环境变量提供的外部报告，FT-204 暂时受阻。GitLab 独立 CLI 的结果记录为部分通过。[GitHub 工具作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50719682628) · [GitLab 独立工具作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19167666289) · [GitLab trigger 限制](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19167666288)
 
+GitHub 实测了 1、12、81 文件的 PR。独立 reviewer 作业耗时分别为 27、28、28 秒，模型调用分别为 5、28、92 次，记录经代理的 GitHub API 请求 21、29、14 次。模型使用受控端点，耗时包含 Runner 步骤。12 文件对照的模型请求与文件读取实际并发峰值均为 2。将 max_files 设为 4 后优先审查四个源码文件，摘要列出 8 个未处理文件。小 PR 重跑同一 HEAD 没有模型请求或评论写入。[小 PR](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50723118643/attempts/1) · [中等 PR](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50723372966) · [文件上限](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50723134110) · [大 PR](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50723140962) · [同提交重跑](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50723118643/attempts/2)
+
+包含 80 个新增文件和 1 个修改文件的大 PR 只发布摘要，并记录已审 HEAD。下一次普通推送只审一个新增 diff，恢复行评，原摘要 ID 保持一致。GitLab.com 固定 Runner 的合成 MR 得到对应结果。GitLab 小、中、大三档的时间为 reviewer 进程时间，真实 MR 环境的端到端耗时待补。[GitHub 后续增量](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50723375330) · [GitLab Runner](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19168100800)
+
+GitHub #463 的 Files API 返回 305 个实际变更文件，Compare API 返回 300 个。首次摘要展示 300 个文件，并单独报告 296 个被 max_files 排除，另外 5 个 Compare 未返回的文件没有在摘要中注明。作业日志记录截断。后续专门修改其中一个遗漏文件时，增量审查正确发布该文件的行评，继续使用首次摘要。[首次截断对照](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50723614720) · [遗漏文件的后续增量](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50723749654)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
