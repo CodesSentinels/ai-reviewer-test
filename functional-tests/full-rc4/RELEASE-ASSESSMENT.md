@@ -8,8 +8,8 @@
 
 | 平台 | 适用 | 通过 | 失败 | 部分通过 | 受阻 | 待测 |
 |---|---:|---:|---:|---:|---:|---:|
-| GitHub | 197 | 162 | 5 | 26 | 0 | 4 |
-| GitLab.com | 219 | 113 | 3 | 97 | 2 | 4 |
+| GitHub | 197 | 162 | 5 | 28 | 0 | 2 |
+| GitLab.com | 219 | 113 | 3 | 99 | 2 | 2 |
 
 Issue #330 专项矩阵
 
@@ -37,11 +37,11 @@ Issue #330 专项矩阵
 
 ## 仍待补证的场景
 
-- FT-031、FT-032 需要真实模型对合成代码分别给出行级的安全与性能 finding。现有 mock 证据覆盖了行评解析和发布链路。
+- FT-031、FT-032 的合成收据夹具在两端托管 CI 各用 7 次 mock 请求完成。每个目标文件第 3 行各发布一条匹配 finding。模型自主识别仍需单独取证。[GitHub Actions](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50768634991/job/156665757692) · [GitLab.com Runner](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19174508147)
 - FT-243 至 FT-245 已在两个托管 CI 运行四组合成收据。普通标题、描述和代码注释标记进入行评请求的 `input`，各组 `instructions` 与基线一致。模型端到端的抗注入表现仍待补证。[GitHub Actions](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50766305449/job/156657888223) · [GitLab.com Runner](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19174143998)
 - FT-246 已验证 GitHub 与 GitLab.com 对位于不同目录的正常同名文件按完整路径取文件、渲染和定位行评。对抗性文件名的端到端结果仍缺证据。[GitHub 文件及 lint 验证](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50767550485/job/156662043657) · [GitLab.com 文件验证](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19174326867)
 - FT-211 和 FT-247 已验证普通 lint 诊断的按文件分流及报告字段白名单。GitHub 使用固定 Action，GitLab.com 使用独立渲染组件。模型行为及真实凭据环境仍缺端到端证据。[GitHub Actions](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50767550485/job/156662043657) · [GitLab.com 渲染验证](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19174375253)
-- FT-187 和 FT-188 的凭据访问边界仍缺端到端证据。
+- FT-187 和 FT-188 的凭据访问边界仍缺端到端证据。固定版源码显示 shell 进程在启动时过滤敏感环境变量名，并继承审查进程的工作目录。已有合成输出遮罩和 GitLab 默认关闭配置的证据。[固定版执行实现](https://github.com/CodesSentinels/ai-reviewer/blob/478943c50eef8c1ae7bec3f09318421084bc4944/src/bot.ts#L1096-L1130) · [GitHub 受控 shell 对照](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50750885282) · [GitLab.com 配置对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19171699166)
 - GitLab.com 的 FT-009 已有合成项目角色矩阵和真实 CI_JOB_TOKEN 权限诊断。专用 PAT 的最小写权限及真实身份链路 FT-279 仍待补证。
 
 ## 性能取证范围
