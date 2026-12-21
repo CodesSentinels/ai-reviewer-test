@@ -197,4 +197,6 @@ GitLab.com 的独立 lint 作业使用固定 rc.4 构建的共享组件。Semgre
 
 GitLab.com 的固定 trigger 使用合成评论历史验证了速率限制。第 10 条 help 获准，第 11 条产生 RATE_LIMITED 回执和重试时间，两个独立范围对照仍正常回复。真实 MR 对照待补。[速率限制作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19172154045)
 
+固定 rc.4 的 GitHub workflow 安全套件 52 项断言通过，覆盖只读扫描作业、审查作业检出可信默认分支和 JSON 工件隔离。GitLab.com 固定 trigger 收到合成 fork MR Open Hook 后前置拒绝，零平台请求；同仓库对照照常完成身份和项目预检后由受控的无效模型配置结束。真实 fork PR/MR 和工件的端到端证据仍待补。[GitHub 工作流检查](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50755041309) · [GitLab fork 对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19172232723) · [GitLab 独立报告校验](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19172130026)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
