@@ -7,7 +7,7 @@ export const pr = event.pull_request
 const branch = /^test\/330\/([a-z-]+)(?:\/[-a-z0-9]+)?$/.exec(pr.head.ref)
 if (!branch) throw new Error('Unexpected probe ref')
 export const scenario = branch[1]
-export const isCommand = process.env.GITHUB_EVENT_NAME === 'pull_request_review_comment'
+export const isCommand = ['pull_request_review_comment', 'issue_comment'].includes(process.env.GITHUB_EVENT_NAME)
 export const attempt = Number(process.env.GITHUB_RUN_ATTEMPT ?? 1)
 export const token = 'gh330_fake_key_37ca76fd7a4b47fabb0802dd'
 export const sourceProbe = 'GH330_SOURCE_6D455A'

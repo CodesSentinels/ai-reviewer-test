@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {dir, event, isCommand, pr} from './shared.mjs'
 
 const repo = process.env.GITHUB_REPOSITORY
-const variant = /\/platform-(writes|resolve)-1221$/.exec(pr.head.ref)?.[1]
+const variant = /\/platform-(writes|resolve)-1221b$/.exec(pr.head.ref)?.[1]
 function api(path) {
   return JSON.parse(execFileSync('gh', ['api', 'repos/' + repo + '/' + path], {encoding: 'utf8'}))
 }
@@ -43,7 +43,7 @@ if (variant === 'writes') {
 } else {
   assert.deepEqual(result.traffic.filter(entry => entry.kind === 'probe-resolve-refused').map(entry => entry.path), ['probe330/declined.js'])
   assert.deepEqual(result.traffic.filter(entry => entry.kind === 'probe-resolve-forwarded').map(entry => entry.path), ['probe330/accepted.js'])
-  const reply = comments.find(comment => comment.user.type === 'Bot' && comment.body.includes('成功解决'))
+  const reply = (event.issue ? notes : comments).find(comment => comment.user.type === 'Bot' && comment.body.includes('成功解决'))
   assert.ok(reply, 'Expected partial command reply')
   assert.match(reply.body, /共 \*\*2\*\* 条，成功解决 \*\*1\*\* 条，\*\*1\*\* 条失败/)
   assert.match(reply.body, /declined\.js:2/)
