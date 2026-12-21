@@ -161,4 +161,8 @@ GitHub 两种 debug 配置均在 reviewer 原始日志上验证模型和平台�
 
 GitLab.com 托管 Runner 使用 Node 24 运行固定 trigger 的六组合成事件。缺少模型配置、未捕获异常及未处理 Promise 拒绝返回 1，无关事件返回 0，均无模型调用或 MR 写入。两种 debug 配置通过凭据值脱敏检查。GitHub 和 GitLab 的日志仍保留带遮罩的 `Authorization` 字段，因此 FT-231 记为部分通过。GitLab 的语言路由及合成发布已验证，真实 MR 发布待补。[GitLab 作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19168215080)
 
+GitHub #412 重复暂停和恢复分别只变更一次状态。邮箱和相似用户名在 dispatcher 均返回 no bot mention，未回复也未添加 reaction。真实 help 提及得到回复，含机器人提及的实际 Bot 回复触发一次跳过的作业。GitHub 陈旧任务已验证在写入前被拦截，直接重投陈旧自动事件待补。[暂停回执](https://github.com/CodesSentinels/ai-reviewer-test/pull/412#issuecomment-7901164943) · [恢复回执](https://github.com/CodesSentinels/ai-reviewer-test/pull/412#issuecomment-7901219554) · [邮箱对照](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50725723747) · [相似用户名对照](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50725736152) · [Bot 作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50725790483)
+
+GitHub #469 的真实 reopened 事件启动固定 reviewer，已审 HEAD 被去重，模型、摘要和行评均无重复写入。GitLab.com 托管 Runner 验证固定 trigger 对陈旧 update 零写入，对携带旧 HEAD 的 reopen 使用最新 HEAD 执行增量并原地更新摘要。[GitHub 重开](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50725999679) · [GitLab 对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19168318274)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
