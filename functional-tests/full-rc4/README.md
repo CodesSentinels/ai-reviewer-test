@@ -141,4 +141,10 @@ GitHub #449 和 GitLab.com 隔离流水线验证了平台 compare API 第一次�
 
 GitHub #448 的真实作者评论触发 `resolve`，正常线程使用真实 GraphQL 写入，只对另一条线程注入权限拒绝。真实回复显示 1 条成功和 1 条权限失败，GraphQL 查询确认最终状态。#450 的受控命令回放再次得到同一结果。GitLab 在合成 MR 中也验证 1 条成功和 1 条失败，并确认真人线程未更新。GitLab 回复的内层信息准确显示 403 权限失败，外层却标为「其他错误」。GitLab 的 FT-061、FT-114 和 FT-115 记录为部分通过。[GitHub 原生作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50716368595) · [GitHub 真实回复](https://github.com/CodesSentinels/ai-reviewer-test/pull/448#discussion_r4996469995) · [GitHub 命令回放](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50717069897) · [GitLab 命令对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19167331773)
 
+GitHub #451 与 GitLab.com 隔离流水线覆盖了行评追问、真人线程提及、普通评论、自评论、多轮对话和长上下文。显式提及会触发真实 GitHub 回复，普通留言和自评论均跳过。两平台的普通行级追问携带代码 diff，起始评论和前序回复没有进入模型请求，长线程中的最近补充也未保留。GitLab 的根评论对照能实际截断历史并保留最近内容。[GitHub 首轮](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50717985151) · [GitHub 多轮](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50718105626) · [GitHub 长线程](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50718231630) · [GitLab 对话作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19167492703)
+
+同一条行级追问的重复投递会再次调用模型并重复回帖。GitHub #451 的首次和重跑保留两条真实评论。GitLab 固定版也在合成行评事件中复现，顶层事件重投没有重复发布。[GitHub 首次回复](https://github.com/CodesSentinels/ai-reviewer-test/pull/451#discussion_r4996540409) · [GitHub 重跑回复](https://github.com/CodesSentinels/ai-reviewer-test/pull/451#discussion_r4996552197) · [GitLab 重投对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19167492703)
+
+由真实评论触发的缺失 diff 探针移除该事件的 hunk，同时返回空文件 diff。固定 Action 直接告知无法定位关联代码，零模型调用。GitLab 隔离作业验证了相同的保护行为。[GitHub 缺失 diff 回复](https://github.com/CodesSentinels/ai-reviewer-test/pull/452#discussion_r4996560774) · [GitLab 对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19167492703)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
