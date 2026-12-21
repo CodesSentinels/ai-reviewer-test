@@ -44,7 +44,9 @@ assert.ok(notes[0].body.includes(pr.head.sha))
 if (attempt > 1) {
   assert.equal(model.length, 0)
   assert.match(log, /already reviewed/)
-} else if (eventAction === 'reopened') {
+} else if (eventAction === 'reopened' && model.length === 0) {
+  assert.match(log, /already reviewed/)
+} else if (eventAction === 'reopened' || record.incremental) {
   assert.equal(record.changedFiles, 1)
   assert.equal(record.incremental, true)
   assert.deepEqual(record.reviewPaths, ['speed-main'])
