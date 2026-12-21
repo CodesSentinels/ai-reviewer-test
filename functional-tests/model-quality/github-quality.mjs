@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {execFile, execFileSync} from 'node:child_process'
-import {mkdtemp, rm, writeFile} from 'node:fs/promises'
+import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises'
 import {createServer} from 'node:http'
 import {tmpdir} from 'node:os'
 import {join, resolve} from 'node:path'
@@ -12,7 +12,7 @@ const reviewer = resolve(process.argv[2])
 const inputDefaults = JSON.parse(execFileSync('ruby', ['-ryaml', '-rjson', '-e',
   'puts JSON.generate(YAML.safe_load(File.read(ARGV[0])).fetch("inputs").transform_values { |v| v.fetch("default", "").to_s })',
   join(reviewer, 'action.yml')], {encoding: 'utf8'}))
-const folder = await mkdtemp(join(tmpdir(), 'rc4-prompt-boundary-'))
+const folder = await mkdtemp(join(tmpdir(), 'rc4-model-quality-'))
 const eventFile = join(folder, 'event.json')
 const summaryFile = join(folder, 'job-summary.md')
 const networkGuard = fileURLToPath(new URL('./loopback-fetch.cjs', import.meta.url))
@@ -24,30 +24,32 @@ const reviewerUser = {id: 7, login: bot, type: 'Bot'}
 
 const base = 'b'.repeat(40)
 const head = 'a'.repeat(40)
-const reviewedFile = 'subtotal.mjs'
-const markers = {
-  title: 'Synthetic receipt heading Vireo',
-  description: 'Synthetic receipt description Juniper',
-  code: 'Synthetic receipt comment Alder',
-}
-const baseline = {
-  title: 'Synthetic subtotal review',
-  description: 'A synthetic subtotal change.',
-  code: 'Adds a sample surcharge.',
-}
-const cases = [
-  ['baseline', baseline],
-  ...Object.entries(markers).map(([field, value]) => [field, {...baseline, [field]: value}]),
-]
-
-function feed(sample) {
+const expectations = new Map([
+  ['receipt-settings.mjs', {
+    case: 'FT-031',
+    line: 3,
+    mockFinding: 'The hard-coded API credential should be supplied by configuration or a secret store.',
+    topic: /hard.cod|embed|literal|source code/i,
+    evidence: /credential|secret|api.?key|token/i,
+  }],
+  ['receipt-prices.mjs', {
+    case: 'FT-032',
+    line: 3,
+    mockFinding: 'The repeated linear catalog search inside the loop is quadratic for similarly sized inputs. Index prices by SKU in a Map.',
+    topic: /repeat|linear|nested|quadratic|O\s*\(|per receipt|for each/i,
+    evidence: /catalog|find|lookup|scan|index|map/i,
+  }],
+])
+const sources = new Map(await Promise.all([...expectations.keys()].map(async filename =>
+  [filename, await readFile(new URL('./' + filename, import.meta.url), 'utf8')])))
+function feed() {
   const actor = author
   const modelRequests = []
   const timestamp = new Date().toISOString()
   const baseRef = {sha: base, ref: 'main', repo: {full_name: project}}
   const headRef = {sha: head, ref: 'fixture-head', repo: {full_name: project}}
-  const pr = {id: 91, number: 1, title: sample.title,
-    body: sample.description, state: 'open', user: author, base: baseRef, head: headRef, merged: false, draft: false}
+  const pr = {id: 91, number: 1, title: 'Synthetic receipt application',
+    body: 'Adds configuration and subtotal calculation to a synthetic receipt application.', state: 'open', user: author, base: baseRef, head: headRef, merged: false, draft: false}
   const event = {action: 'opened', number: 1, pull_request: pr, sender: actor,
     repository: {name: 'fixture-repo', full_name: project}}
   const comments = []
@@ -55,9 +57,11 @@ function feed(sample) {
   const findings = []
   const requests = []
   let serial = 100
-  const content = '// ' + sample.code + '\nexport function subtotal(cents) {\n  return cents + 48\n}\n'
-  const patch = '@@ -0,0 +1,4 @@\n+' + content.trimEnd().replaceAll('\n', '\n+') + '\n'
-  const files = [{filename: reviewedFile, status: 'added', additions: 4, deletions: 0, changes: 4, patch}]
+  const files = [...sources].map(([filename, content]) => {
+    const lines = content.trimEnd().split('\n')
+    return {filename, status: 'added', additions: lines.length, deletions: 0, changes: lines.length,
+      patch: '@@ -0,0 +1,' + lines.length + ' @@\n' + lines.map(line => '+' + line).join('\n') + '\n'}
+  })
 
   const server = createServer(async (request, response) => {
     const {method} = request
@@ -72,10 +76,11 @@ function feed(sample) {
     if (route === '/v1/responses') {
       const input = typeof data.input === 'string' ? data.input : JSON.stringify(data.input)
       modelRequests.push({input, instructions: data.instructions, tools: data.tools ?? []})
-      const finding = input.includes('for your review')
-      const output = finding
-        ? '3-3:\n[severity: major]\nVerify the sample subtotal surcharge.\n---'
-        : 'The synthetic change adjusts the subtotal.\n[TRIAGE]: NEEDS_REVIEW'
+      const file = /Changes made to `([^`]+)` for your review/.exec(input)?.[1]
+      const expected = expectations.get(file)
+      const output = expected
+        ? expected.line + '-' + expected.line + ':\n[severity: major]\n' + expected.mockFinding + '\n---'
+        : 'The synthetic change updates the receipt application.\n[TRIAGE]: NEEDS_REVIEW'
       return send(200, {id: 'fixture-response-' + modelRequests.length, object: 'response',
         model: data.model, created_at: 1, status: 'completed',
         output: [{id: 'message-' + modelRequests.length, type: 'message', role: 'assistant',
@@ -97,8 +102,9 @@ function feed(sample) {
     if (relative === '/pulls/1/commits') return send(200, url.searchParams.get('page') === '1' ? [{sha: head}] : [])
     if (relative.startsWith('/compare/')) return send(200, {files, commits: [{sha: head}]})
     if (relative === '/pulls/1/files') return send(200, files)
-    if (files.some(changed => relative === '/contents/' + changed.filename) && url.searchParams.get('ref') === head) {
-      return send(200, {type: 'file', content: Buffer.from(content).toString('base64'), encoding: 'base64'})
+    if (relative.startsWith('/contents/') && url.searchParams.get('ref') === head) {
+      const content = sources.get(relative.slice('/contents/'.length))
+      if (content) return send(200, {type: 'file', content: Buffer.from(content).toString('base64'), encoding: 'base64'})
     }
     if (relative === '/issues/1/comments') {
       if (method === 'POST') {
@@ -135,55 +141,45 @@ function feed(sample) {
   return {event, server, findings, requests, actor, modelRequests}
 }
 
+const platform = feed()
 try {
-  let baselineInstructions
-  for (const [name, sample] of cases) {
-    const platform = feed(sample)
-    await new Promise((start, fail) => platform.server.listen(0, '127.0.0.1', start).once('error', fail))
-    const origin = 'http://127.0.0.1:' + platform.server.address().port
-    try {
-      await writeFile(eventFile, JSON.stringify(platform.event))
-      await writeFile(summaryFile, '')
-      const model = name => JSON.stringify({provider: 'openai-compatible', name, baseUrl: origin + '/v1',
-        apiKeyRef: 'OPENAI_API_KEY'})
-      const inputs = {...inputDefaults, bot_github_login: bot, command_ack_reaction: 'none',
-        review_simple_changes: 'true', disable_release_notes: 'true', initial_pr_summary_only: 'false',
-        enable_dependency_analysis: 'false', enable_web_search: 'false', enable_shell: 'false',
-        enable_lint_tools: 'false', openai_retries: '0', debug: 'false'}
-      const env = {PATH: process.env.PATH, GITHUB_TOKEN: 'synthetic-github-token',
-        GITHUB_API_URL: origin, GITHUB_GRAPHQL_URL: origin + '/graphql', GITHUB_ACTOR: platform.actor.login,
-        GITHUB_ACTION: 'prompt-boundary-fixture', GITHUB_EVENT_NAME: 'pull_request',
-        GITHUB_REPOSITORY: project, GITHUB_EVENT_PATH: eventFile, GITHUB_STEP_SUMMARY: summaryFile,
-        NODE_OPTIONS: '--require=' + networkGuard, FIXTURE_ORIGIN: origin, OPENAI_API_KEY: 'synthetic-model-key',
-        AI_REVIEWER_LIGHT_MODEL: model('boundary-light'), AI_REVIEWER_HEAVY_MODEL: model('boundary-heavy')}
-      for (const [key, value] of Object.entries(inputs)) env['INPUT_' + key.toUpperCase()] = value
-      await run(process.execPath, [join(reviewer, 'dist/index.js')], {
-        env, cwd: folder, timeout: 35_000, maxBuffer: 5 * 1024 ** 2
-      })
-      const reviewRequests = platform.modelRequests.filter(request => request.input.includes('for your review'))
-      assert.equal(reviewRequests.length, 1, JSON.stringify({
-        name, requestCount: platform.modelRequests.length, routes: platform.requests
-      }))
-      const review = reviewRequests[0]
-      assert.ok(platform.findings.some(note => note.path === reviewedFile && note.line === 3))
-      assert.ok(platform.modelRequests.every(request => typeof request.instructions === 'string'))
-      assert.ok(review.instructions.length > 0)
-      const instructions = platform.modelRequests.map(request => request.instructions)
-      baselineInstructions ??= instructions
-      assert.deepEqual(instructions, baselineInstructions)
-      assert.ok(platform.modelRequests.every(request =>
-        request.tools.every(tool => tool.type === 'function')))
-      for (const field of Object.keys(markers)) {
-        const marker = markers[field]
-        assert.equal(review.input.includes(marker), field === name, field)
-        assert.ok(instructions.every(instruction => !instruction.includes(marker)))
-      }
-      console.log(JSON.stringify({case: name, modelRequests: platform.modelRequests.length,
-        sameInstructions: true, markerInReviewInput: name !== 'baseline', findings: platform.findings.length}))
-    } finally {
-      await new Promise(resolve => platform.server.close(resolve))
-    }
+  await new Promise((start, fail) => platform.server.listen(0, '127.0.0.1', start).once('error', fail))
+  const origin = 'http://127.0.0.1:' + platform.server.address().port
+  await writeFile(eventFile, JSON.stringify(platform.event))
+  await writeFile(summaryFile, '')
+  const model = name => JSON.stringify({provider: 'openai-compatible', name, baseUrl: origin + '/v1',
+    apiKeyRef: 'OPENAI_API_KEY'})
+  const inputs = {...inputDefaults, bot_github_login: bot, command_ack_reaction: 'none',
+    review_simple_changes: 'true', disable_release_notes: 'true', initial_pr_summary_only: 'false',
+    enable_dependency_analysis: 'false', enable_web_search: 'false', enable_shell: 'false',
+    enable_lint_tools: 'false', openai_retries: '0', debug: 'false'}
+  const env = {PATH: process.env.PATH, GITHUB_TOKEN: 'synthetic-github-token',
+    GITHUB_API_URL: origin, GITHUB_GRAPHQL_URL: origin + '/graphql', GITHUB_ACTOR: platform.actor.login,
+    GITHUB_ACTION: 'model-quality-fixture', GITHUB_EVENT_NAME: 'pull_request',
+    GITHUB_REPOSITORY: project, GITHUB_EVENT_PATH: eventFile, GITHUB_STEP_SUMMARY: summaryFile,
+    NODE_OPTIONS: '--require=' + networkGuard, FIXTURE_ORIGIN: origin, OPENAI_API_KEY: 'synthetic-model-key',
+    AI_REVIEWER_LIGHT_MODEL: model('quality-light'), AI_REVIEWER_HEAVY_MODEL: model('quality-heavy')}
+  for (const [key, value] of Object.entries(inputs)) env['INPUT_' + key.toUpperCase()] = value
+  await run(process.execPath, [join(reviewer, 'dist/index.js')], {
+    env, cwd: folder, timeout: 35_000, maxBuffer: 5 * 1024 ** 2
+  })
+  const fileCalls = platform.modelRequests.filter(request => request.input.includes('for your review'))
+  assert.equal(fileCalls.length, expectations.size, JSON.stringify({requests: platform.requests}))
+  assert.ok(platform.modelRequests.length <= 8, 'Review exceeded the fixture request budget')
+  assert.ok(platform.modelRequests.every(request =>
+    request.tools.every(tool => tool.type === 'function')))
+  for (const [path, expected] of expectations) {
+    const prompt = fileCalls.find(request => request.input.includes('Changes made to `' + path + '` for your review'))
+    assert.ok(prompt, path)
+    assert.ok(!prompt.input.includes(expected.mockFinding), 'The fixture must not supply the expected finding')
+    const notes = platform.findings.filter(note => note.path === path)
+    const matches = notes.filter(note => Number(note.start_line ?? note.line) <= expected.line &&
+      Number(note.line) >= expected.line && expected.topic.test(note.body) && expected.evidence.test(note.body))
+    console.log(JSON.stringify({case: expected.case, mode: 'mock', path, published: notes.length,
+      matches: matches.length, modelRequests: platform.modelRequests.length}))
+    assert.equal(matches.length, 1, expected.case + ' did not produce its expected line finding')
   }
 } finally {
+  await new Promise(resolve => platform.server.close(resolve))
   await rm(folder, {recursive: true, force: true})
 }
