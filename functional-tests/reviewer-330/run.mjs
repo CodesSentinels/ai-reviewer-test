@@ -9,6 +9,7 @@ const inputs = {
   bot_github_login: 'codesentinel-review-bot[bot]',
   debug: 'true',
   review_simple_changes: 'true',
+  review_comment_lgtm: 'false',
   disable_release_notes: 'true',
   max_review_comments: '5',
   enable_web_search: 'false',
