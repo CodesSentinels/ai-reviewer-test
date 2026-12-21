@@ -147,4 +147,8 @@ GitHub #451 与 GitLab.com 隔离流水线覆盖了行评追问、真人线程�
 
 由真实评论触发的缺失 diff 探针移除该事件的 hunk，同时返回空文件 diff。固定 Action 直接告知无法定位关联代码，零模型调用。GitLab 隔离作业验证了相同的保护行为。[GitHub 缺失 diff 回复](https://github.com/CodesSentinels/ai-reviewer-test/pull/452#discussion_r4996560774) · [GitLab 对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19167492703)
 
+GitHub #455–#457 将无业务密钥的 ESLint 作业与审查作业分开。lint job 读取 PR HEAD，持凭据的审查 job 运行经过核对的目标分支和固定 reviewer，仅下载 JSON 工件。无报告对照发布两条行评。提供真实 ESLint 报告后，两条意见在第 3 行合并成一条，保留两段原意见和规则归因。完整工件含文件数、变更行计数与耗时，PR 摘要却将这些字段渲染为 undefined，已复现统计缺陷。[无报告对照](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50719389483) · [合并行评](https://github.com/CodesSentinels/ai-reviewer-test/pull/455#discussion_r4996596796) · [完整工件作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50719494708) · [摘要统计](https://github.com/CodesSentinels/ai-reviewer-test/pull/457#issuecomment-7900339453)
+
+GitHub 与 GitLab.com 的独立 lint CLI 均运行真实工具，无 ESLint 或 TypeScript 配置时仍保留 Biome 发现。注入安装退出 23 或 ESLint 版本探测超时后，CLI 仍生成合法报告。GitHub 另验证了显式 `eslint_version: 9.39.1` 的实际安装与结果版本。GitLab 固定 trigger 强制关闭内置 lint，实际不加载通过环境变量提供的外部报告，FT-204 暂时受阻。GitLab 独立 CLI 的结果记录为部分通过。[GitHub 工具作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50719682628) · [GitLab 独立工具作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19167666289) · [GitLab trigger 限制](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19167666288)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
