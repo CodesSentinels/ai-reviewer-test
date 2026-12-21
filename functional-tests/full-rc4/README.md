@@ -187,4 +187,10 @@ GitHub 的固定 Action 打包和无真实凭据运行分属两个作业。隔�
 
 状态隔离对照在合成 PR 和 MR 中预置了另一平台的暂停状态和摘要。固定版两端的 pause 只更新本平台的正文区块，summary 只创建本平台的摘要。另一平台状态及摘要逐字保留，真实双标记 PR/MR 待补。此前 GitLab.com 的固定版 Runner 也已逐次比对子进程原始日志与实际配置的虚构 GITLAB_PAT，两者没有匹配。[GitHub 状态作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50751574709) · [GitLab.com 状态作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19171780201) · [GitLab 凭据日志作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19170336678)
 
+GitLab.com 托管 Runner 的固定版输出探针使用受控模型和合成 MR。默认跳过被分类为简单改动的局部变量重命名。启用简单改动审查后两文件均进入逐行阶段。仅打开 LGTM 发布时各文件第 2 行各出现一条评论。行号对照只保留第 8 行，建议 diff 的加减行格式保留，模型行号前缀被移除。[GitLab 输出作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19171876373) · [探针代码](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/tree/test/rc4/review-output-1221/regression)
+
+评论上限为 5 时，30 条候选按严重级别保留 3 条 critical 和 2 条 major。同一 HEAD 重投无模型调用和重复写入。相似发现合并后仍引用另一处位置。日志记录生成、发布、截断数量，合成 MR 摘要只展示常规摘要。真实固定版 MR 上的相同评论上限与去重对照待补。既有真实 !45 的 6 个部署运行工件与固定 rc.4 哈希一致。真实模型识别了第 16 行的循环边界错误，平台 Markdown 渲染确认修复建议保留增删行。[GitLab 输出作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19171876373) · [真实循环边界行评](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/45#note_4497077907)
+
+GitLab 身份作业核对了用户指定的 GitLab.com subgroup 项目、完整 rc.4 提交校验和及多级项目路径。合成 bot 名不一致时告警，三种无效 host 设置均在发出请求前结束。真实历史作业的 CI_JOB_TOKEN 明确报告角色和写入限制，身份查询收到 401。上游 develop 解析为 `eae5309c22ad780ab174af16f796aebb57bf391a`，本轮 reviewer 固定于 rc.4 `478943c50eef8c1ae7bec3f09318421084bc4944`。[项目与 host 校验](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19171942463) · [真实 CI_JOB_TOKEN 作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19108360576) · [上游 develop 提交](https://github.com/CodesSentinels/ai-reviewer/commit/eae5309c22ad780ab174af16f796aebb57bf391a)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
