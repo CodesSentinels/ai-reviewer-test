@@ -142,7 +142,24 @@ async function model(data, chat) {
   const triage = message.includes('[TRIAGE]')
     ? (message.includes('styleOrder') ? '\n[TRIAGE]: APPROVED' : '\n[TRIAGE]: NEEDS_REVIEW') : ''
   let qualityText
-  if (file === 'dialogue') {
+  const formats = {
+    'fmt-line': {format: 'line', marker: 'LINE'},
+    'fmt-fenced': {format: 'fenced-line', marker: 'FENCED-LINE'},
+    'fmt-plain-json': {format: 'json', marker: 'JSON'},
+    'fmt-fenced-json': {format: 'fenced-json', marker: 'FENCED-JSON'}
+  }
+  const fixtureFormat = formats[file]
+  if (fixtureFormat) {
+    const {format, marker} = fixtureFormat
+    append('model.jsonl', {kind: 'format-case', format})
+    const message = '[FMT-' + marker + '] Check this pricing calculation.'
+    const body = format.endsWith('json')
+      ? JSON.stringify([{startLine: 2, endLine: 2, severity: 'major', comment: message}], null, 2)
+      : '2-2:\n[severity: major]\n' + message + '\n---'
+    const fence = String.fromCharCode(96).repeat(3)
+    qualityText = format.startsWith('fenced') ? fence + (format.endsWith('json') ? 'json' : 'text') +
+      '\n' + body + '\n' + fence : body
+  } else if (file === 'dialogue') {
     qualityText = '2-2:\n[severity: major]\n[CONV-SELF-PROBE] @ai-reviewer 请确认这个定价系数。\n---'
   } else if (file === 'human') {
     qualityText = '2-2:\nLGTM!\n---'
