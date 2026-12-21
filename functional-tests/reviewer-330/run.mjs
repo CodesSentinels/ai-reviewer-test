@@ -12,7 +12,7 @@ const inputs = {
   language: 'zh-CN',
   review_simple_changes: 'true',
   review_comment_lgtm: 'false',
-  disable_release_notes: 'true',
+  disable_release_notes: 'false',
   max_review_comments: '5',
   enable_web_search: 'false',
   enable_dependency_analysis: 'false',

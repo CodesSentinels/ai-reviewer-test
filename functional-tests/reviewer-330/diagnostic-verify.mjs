@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {dir, pr} from './shared.mjs'
 import {markers} from './diagnostic-canaries.mjs'
 
-const variant = /\/diagnostics-(on|off)-1221b$/.exec(pr.head.ref)?.[1]
+const variant = /\/diagnostics-(on|off)-1221c$/.exec(pr.head.ref)?.[1]
 const debug = variant === 'on'
 const language = debug ? 'zh-CN' : 'en-US'
 const repo = process.env.GITHUB_REPOSITORY
@@ -16,6 +16,7 @@ const data = path => JSON.parse(execFileSync('gh', ['api', 'repos/' + repo + '/'
 const notes = data('issues/' + pr.number + '/comments')
 const summary = notes.find(note => note.body.includes('raw-summary-start'))
 const comments = data('pulls/' + pr.number + '/comments')
+const description = data('pulls/' + pr.number).body
 const results = {
   variant, pr: pr.number, head: pr.head.sha, language,
   exposed: Object.fromEntries(Object.entries(markers).map(([name, value]) => [name, log.includes(value)])),
@@ -26,6 +27,8 @@ const results = {
   safeRequestId: log.includes('fixture-public-id'),
   loggedLanguage: log.includes('language: ' + language),
   modes: [...new Set(calls.map(item => item.lang))],
+  releaseNotesLocalized: typeof description === 'string' && description.includes('本次变更更新了定价规则。') &&
+    description.includes('release-notes') && description.includes('Checks GitHub workflow permissions'),
   summary: summary?.id, inline: comments.map(item => ({id: item.id, path: item.path, author: item.user.login}))
 }
 writeFileSync(join(dir, 'result.json'), JSON.stringify(results, null, 2))
@@ -41,6 +44,7 @@ assert.equal(results.safeRequestId, true)
 assert.deepEqual(results.modes, [language])
 assert.equal(results.loggedLanguage, true)
 assert.ok(summary)
+assert.equal(results.releaseNotesLocalized, true, 'Expected a localized release note and the original PR description')
 assert.match(summary.body, debug ? /本次变更更新了定价规则/ : /This change updates the pricing rule/)
 assert.equal(comments.length, 1)
 assert.equal(comments[0].path, 'probe330/log-control.js')
