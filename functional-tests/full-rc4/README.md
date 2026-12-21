@@ -179,4 +179,6 @@ GitHub 与 GitLab.com 的托管作业运行同一份十三项权限对照。子�
 
 GitHub #412 与 GitLab.com !49 的真实历史回执验证了作者命令。GitHub 的真实权限拒绝提示使用 write 和 read。合成角色验证覆盖了 GitHub Triage 与 GitLab Reporter 的 configuration，以及 GitHub Read 与 GitLab Guest 的 help。缺少相同真实账号条件的条目保留部分通过。[GitHub 摘要回执](https://github.com/CodesSentinels/ai-reviewer-test/pull/412#issuecomment-7765291968) · [GitLab 全量回执](https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497605487) · [GitHub 权限术语](https://github.com/CodesSentinels/ai-reviewer-test/pull/412#issuecomment-7798446510)
 
+GitHub #412 已完成真实 Triage 和 Read 正向对照。masonwood-bytes 的 REST 角色为 Triage，在旧 permission 字段显示 read 的情况下仍获得配置。syzhangzhinan 的角色为 Read，收到帮助和权限说明。两位均为非 PR 作者，固定 rc.4 原生作业均成功。[Triage 配置回执](https://github.com/CodesSentinels/ai-reviewer-test/pull/412#issuecomment-7904486764) · [Triage 作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50748269857) · [Read 帮助回执](https://github.com/CodesSentinels/ai-reviewer-test/pull/412#issuecomment-7904371992) · [Read 作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50747481602)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
