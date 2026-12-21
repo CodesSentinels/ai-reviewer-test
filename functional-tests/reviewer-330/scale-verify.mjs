@@ -4,7 +4,7 @@ import {existsSync, readFileSync, writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {attempt, dir, pr} from './shared.mjs'
 
-const variant = /\/scale-(small|medium|cut|large)-1221$/.exec(pr.head.ref)?.[1]
+const variant = /\/scale-(small|medium|cut|large)-1221b$/.exec(pr.head.ref)?.[1]
 const log = readFileSync(join(dir, 'action.log'), 'utf8')
 const read = name => {
   const file = join(dir, name)

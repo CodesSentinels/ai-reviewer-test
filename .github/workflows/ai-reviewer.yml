@@ -21,8 +21,8 @@ jobs:
     if: >-
       github.repository == 'CodesSentinels/ai-reviewer-test' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.head.ref == 'test/330/core/scale-medium-1221' &&
-      github.event.pull_request.base.ref == 'test/ai-reviewer-330-github-dist333-scale-medium-1221' &&
+      github.event.pull_request.head.ref == 'test/330/core/scale-medium-1221b' &&
+      github.event.pull_request.base.ref == 'test/ai-reviewer-330-github-dist333-scale-medium-1221b' &&
       github.event.sender.type != 'Bot'
     runs-on: ubuntu-latest
     timeout-minutes: 12

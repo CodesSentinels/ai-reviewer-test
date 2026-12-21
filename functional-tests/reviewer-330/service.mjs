@@ -199,7 +199,7 @@ async function forwardGitHub(req, res, url, body) {
   }
   const headers = Object.fromEntries(['authorization', 'accept', 'content-type', 'if-none-match', 'user-agent']
     .filter(name => req.headers[name] != null).map(name => [name, req.headers[name]]))
-  const isContent = req.method === 'GET' && lower.startsWith(repoPath + '/contents/probe330/')
+  const isContent = req.method === 'GET' && decodeURIComponent(lower).startsWith(repoPath + '/contents/probe330/')
   const active = isContent ? ++contentActive : 0
   if (isContent) await delay(150)
   const response = await fetch('https://api.github.com' + path + url.search, {
