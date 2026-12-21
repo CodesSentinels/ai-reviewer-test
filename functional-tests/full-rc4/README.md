@@ -137,4 +137,8 @@ GitHub #445 和 GitLab.com 隔离流水线均验证模型在 429、503 或超时
 
 GitLab.com 的 !76 和 !77 使用公共 reviewer 的 `develop.eae5309`。!76 的五次模型调用均遇到连接错误，!77 后续取消。这两条真实 MR 没有记入固定 rc.4 的通过数。旧 HEAD 的隔离 CI 验证通过，FT-056 和 FT-274 仍标为部分通过，待固定版本的真实 MR 作业取证。[!76 作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19166990956) · [!77 作业](https://gitlab.com/CodesSentinels/ai-reviewer/-/jobs/19166991942) · [固定版隔离分支](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/tree/test/rc4/fault-regression-1221)
 
+GitHub #449 和 GitLab.com 隔离流水线验证了平台 compare API 第一次返回 503 后会重试。同批审查中一条行评被拒时，另一条行评及摘要均保留，失败发现各自降级为带原文件和行号的顶层评论。GitHub 先经历批量拒绝，再逐条发布。GitLab 逐条发布，只有拒绝的行评转成顶层 note。[GitHub 比较与发布作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50716481754) · [GitHub 顶层评论](https://github.com/CodesSentinels/ai-reviewer-test/pull/449#issuecomment-7899912940) · [GitLab 比较与发布作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19167331773)
+
+GitHub #448 的真实作者评论触发 `resolve`，正常线程使用真实 GraphQL 写入，只对另一条线程注入权限拒绝。真实回复显示 1 条成功和 1 条权限失败，GraphQL 查询确认最终状态。#450 的受控命令回放再次得到同一结果。GitLab 在合成 MR 中也验证 1 条成功和 1 条失败，并确认真人线程未更新。GitLab 回复的内层信息准确显示 403 权限失败，外层却标为「其他错误」。GitLab 的 FT-061、FT-114 和 FT-115 记录为部分通过。[GitHub 原生作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50716368595) · [GitHub 真实回复](https://github.com/CodesSentinels/ai-reviewer-test/pull/448#discussion_r4996469995) · [GitHub 命令回放](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50717069897) · [GitLab 命令对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19167331773)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
