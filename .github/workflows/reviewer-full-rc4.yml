@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/reviewer-full-rc4.yml'
       - 'functional-tests/full-rc4/lint-probe.sh'
+      - 'functional-tests/full-rc4/lint-cli-probe.mjs'
+      - 'functional-tests/full-rc4/lint-version-probe.mjs'
       - 'functional-tests/full-rc4/lint-schema-probe.mjs'
       - 'functional-tests/full-rc4/semgrep-probe.mjs'
   workflow_dispatch:
@@ -46,6 +48,8 @@ jobs:
           name: lint-report-rc4
           path: ${{ runner.temp }}/lint-report.json
           if-no-files-found: warn
+      - name: Verify standalone lint defaults and tool failure handling
+        run: node functional-tests/full-rc4/lint-cli-probe.mjs "$GITHUB_WORKSPACE/reviewer/dist/lint-report/index.js"
       - name: Build the pinned source for the report and Semgrep probes
         run: |
           npm ci --prefix reviewer
@@ -56,6 +60,16 @@ jobs:
           cd reviewer
           ./node_modules/.bin/ncc build lib/rc4-lint-schema-probe.mjs -o "$RUNNER_TEMP/rc4-lint-schema"
           node "$RUNNER_TEMP/rc4-lint-schema/index.mjs" "$RUNNER_TEMP/lint-report.json"
+      - name: Verify the Action ESLint version override with a real tool install
+        env:
+          npm_config_ignore_scripts: 'true'
+        run: |
+          ruby -ryaml -rjson -e 'puts JSON.generate(YAML.safe_load_file(ARGV[0]).fetch("inputs").transform_values { |v| v.fetch("default", "").to_s })' reviewer/action.yml > "$RUNNER_TEMP/lint-inputs.json"
+          cp functional-tests/full-rc4/lint-version-probe.mjs reviewer/lib/rc4-lint-version-probe.mjs
+          cd reviewer
+          ./node_modules/.bin/ncc build lib/rc4-lint-version-probe.mjs -o "$RUNNER_TEMP/rc4-lint-version"
+          mkdir -p "$RUNNER_TEMP/rc4-lint-version-cache"
+          TMPDIR="$RUNNER_TEMP/rc4-lint-version-cache" node "$RUNNER_TEMP/rc4-lint-version/index.mjs" "$RUNNER_TEMP/lint-inputs.json"
       - name: Set up Python for Semgrep
         uses: actions/setup-python@v5
         with:
