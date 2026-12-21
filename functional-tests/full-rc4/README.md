@@ -185,4 +185,6 @@ GitHub #412 已完成真实 Triage 和 Read 正向对照。masonwood-bytes 的 R
 
 GitHub 的固定 Action 打包和无真实凭据运行分属两个作业。隔离 shell 对照验证了普通输出、超时、输出预算及虚构值脱敏。GitLab trigger 强制不提供 shell 工具，因此启用后才有意义的 FT-184 至 FT-186 仅适用 GitHub。FT-183 常规对照在两平台均无声明和执行记录。固定版源代码的执行边界缺少对禁用设置的独立校验，FT-183 保留部分通过。[固定版源码](https://github.com/CodesSentinels/ai-reviewer/blob/478943c50eef8c1ae7bec3f09318421084bc4944/src/bot.ts) · [GitHub 工具探针代码](https://github.com/CodesSentinels/ai-reviewer-test/tree/test/rc4/tool-options-1221/functional-tests/tool-options) · [GitLab.com 工具探针代码](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/tree/test/rc4/tool-options-1221/regression)
 
+状态隔离对照在合成 PR 和 MR 中预置了另一平台的暂停状态和摘要。固定版两端的 pause 只更新本平台的正文区块，summary 只创建本平台的摘要。另一平台状态及摘要逐字保留，真实双标记 PR/MR 待补。此前 GitLab.com 的固定版 Runner 也已逐次比对子进程原始日志与实际配置的虚构 GITLAB_PAT，两者没有匹配。[GitHub 状态作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50751574709) · [GitLab.com 状态作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19171780201) · [GitLab 凭据日志作业](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19170336678)
+
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
