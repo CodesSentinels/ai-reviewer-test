@@ -21,8 +21,8 @@ jobs:
     if: >-
       github.repository == 'CodesSentinels/ai-reviewer-test' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.head.ref == 'test/330/core/quality-base-1221' &&
-      github.event.pull_request.base.ref == 'test/ai-reviewer-330-github-dist333-quality-base-1221' &&
+      github.event.pull_request.head.ref == 'test/330/core/scale-medium-1221' &&
+      github.event.pull_request.base.ref == 'test/ai-reviewer-330-github-dist333-scale-medium-1221' &&
       github.event.sender.type != 'Bot'
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -93,7 +93,7 @@ jobs:
         if: success() || failure()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node functional-tests/reviewer-330/quality-verify.mjs
+        run: node functional-tests/reviewer-330/scale-verify.mjs
       - uses: actions/upload-artifact@v4
         if: success() || failure()
         with:

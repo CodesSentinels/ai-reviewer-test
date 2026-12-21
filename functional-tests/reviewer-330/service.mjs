@@ -128,6 +128,10 @@ async function model(data, chat) {
   } else if (file === 'model-format') {
     quality('malformed-text')
     qualityText = 'Unknown line range. This fixture has no valid review record.'
+  } else if (file === 'speed-main') {
+    qualityText = '2-2:\n[severity: major]\n[SCALE-MAIN] Verify the target basis-point amount.\n---'
+  } else if (file != null && file.startsWith('speed-')) {
+    qualityText = 'LGTM!'
   } else if (file === 'positive' || failureStatus || file === 'deadline') {
     quality('recovered')
     qualityText = '2-2:\n[severity: major]\n[RECOVERED] Verify the fee adjustment for this calculation.\n---'
@@ -195,10 +199,17 @@ async function forwardGitHub(req, res, url, body) {
   }
   const headers = Object.fromEntries(['authorization', 'accept', 'content-type', 'if-none-match', 'user-agent']
     .filter(name => req.headers[name] != null).map(name => [name, req.headers[name]]))
+  const isContent = req.method === 'GET' && lower.startsWith(repoPath + '/contents/probe330/')
+  const active = isContent ? ++contentActive : 0
+  if (isContent) await delay(150)
   const response = await fetch('https://api.github.com' + path + url.search, {
     method: req.method, headers, ...(body.length > 0 && { body }),
     redirect: 'manual', signal: AbortSignal.timeout(30000)
   })
+  if (isContent) contentActive--
+  const operation = isContent ? 'contents' : lower.startsWith(repoPath + '/compare/') ? 'compare'
+    : lower === '/graphql' ? 'graphql' : req.method === 'GET' ? 'other-read' : 'write'
+  append('platform.jsonl', {kind:'scale-platform', operation, active, status:response.status})
   if (targetConfig) append('platform.jsonl', { kind: 'base-config', status: response.status, base: pr.base.sha })
   if (req.method !== 'GET' && lower.startsWith(repoPath + '/')) {
     let kind = 'other'
@@ -219,6 +230,25 @@ async function forwardGitHub(req, res, url, body) {
   res.writeHead(response.status, outgoing).end(Buffer.from(await response.arrayBuffer()))
 }
 
+
+let modelActive = 0
+let contentActive = 0
+async function measuredModel(data, chat) {
+  const current = ++modelActive
+  const message = typeof data.input === 'string' ? data.input : JSON.stringify(data.input ?? data.messages ?? '')
+  const filename = /Changes made to .probe330\/([a-z0-9-]+)\.js. for your review/.exec(message)?.[1]
+  const summaryFile = /changes (?:made )?to .(probe330\/[a-z0-9-]+\.[a-z]+)./i.exec(message)?.[1]
+  const light = /summarize the diff within 100 words/.test(message)
+  try {
+    await delay(170)
+    const output = await model(data, chat)
+    append('model.jsonl', {kind:'scale-response', role: light ? 'light' : 'heavy', active:current,
+      ...(filename && {file:filename}), ...(light && summaryFile && {summaryFile})})
+    return output
+  } finally {
+    modelActive--
+  }
+}
 const inventory = new Map()
 const server = createServer(async (req, res) => {
   try {
@@ -259,7 +289,7 @@ const server = createServer(async (req, res) => {
     }
     const chat = url.pathname === '/v1/chat/completions'
     if (!chat && url.pathname !== '/v1/responses') { res.writeHead(404).end(); return }
-    const [status, result] = await model(JSON.parse(body), chat)
+    const [status, result] = await measuredModel(JSON.parse(body), chat)
     if (result === undefined) {
       res.writeHead(200, {'content-type': 'application/json'}).end('{"output": [')
       return
