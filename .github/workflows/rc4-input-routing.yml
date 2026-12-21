@@ -1,8 +1,8 @@
-name: Fixed rc.4 review prompt boundary
+name: Fixed rc.4 file and lint input routing
 
 on:
   push:
-    branches: [test/rc4/prompt-boundary-1221]
+    branches: [test/rc4/input-routing-1221]
 
 permissions:
   contents: read
@@ -51,7 +51,7 @@ jobs:
         with:
           name: fixed-reviewer
           path: ${{ runner.temp }}
-      - name: Check the model request boundary using benign receipt fixtures
+      - name: Check full file paths and scoped lint diagnostics
         run: |
           mkdir "$RUNNER_TEMP/isolated-reviewer"
           tar -xzf "$RUNNER_TEMP/fixed-reviewer.tgz" -C "$RUNNER_TEMP/isolated-reviewer"
