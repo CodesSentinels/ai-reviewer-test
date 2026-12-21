@@ -11,6 +11,7 @@ import {
 const storage = join(dir, 'objects')
 mkdirSync(storage, { mode: 0o700 })
 const states = new Map()
+const qualityAttempts = new Map()
 const withinHold = () => holdCases.has(scenario) && attempt === 1 &&
   (scenario !== 'stale' || isCommand)
 let serial = 0
@@ -97,6 +98,42 @@ async function model(data, chat) {
   })
   await hold(file)
   if (isError) return [429, { error: { type: 'rate_limit_error', message: `${modelProbe} ${token}` } }]
+
+  const attempts = file == null ? 0 : (qualityAttempts.get(file) ?? 0) + 1
+  if (file != null) qualityAttempts.set(file, attempts)
+  const failureStatus = file === 'rate-limit' ? 429 : file === 'upstream' ? 503 : null
+  const quality = outcome => append('model.jsonl', {kind: 'quality', file, outcome})
+  if (failureStatus && attempts === 1) {
+    quality(String(failureStatus))
+    return [failureStatus, {error: {message: 'Synthetic transient model response'}}]
+  }
+  if (file === 'deadline' && attempts === 1) {
+    quality('timeout')
+    await delay(4500)
+    return [503, {error: {message: 'Fixture reply arrived after the client timeout'}}]
+  }
+  if (file === 'json') {
+    quality('malformed-json')
+    return [200, undefined]
+  }
+  const triage = message.includes('[TRIAGE]')
+    ? (message.includes('styleOrder') ? '\n[TRIAGE]: APPROVED' : '\n[TRIAGE]: NEEDS_REVIEW') : ''
+  let qualityText
+  if (file === 'nits' || file === 'greeter') {
+    quality('lgtm')
+    qualityText = '2-2:\nLGTM!\n---'
+  } else if (file === 'empty') {
+    quality('empty')
+    qualityText = ''
+  } else if (file === 'model-format') {
+    quality('malformed-text')
+    qualityText = 'Unknown line range. This fixture has no valid review record.'
+  } else if (file === 'positive' || failureStatus || file === 'deadline') {
+    quality('recovered')
+    qualityText = '2-2:\n[severity: major]\n[RECOVERED] Verify the fee adjustment for this calculation.\n---'
+  } else if (file == null) {
+    qualityText = 'Synthetic greeting and pricing review summary.' + triage
+  }
   const critical = 'Synthetic high-priority finding. The fixed rate is applied twice and inflates the invoice total.'
   const noise = [
     '2-2:\n[severity: minor]\n[NOISE-MINOR] Simplify the local constant name for readability.',
@@ -113,7 +150,7 @@ async function model(data, chat) {
     const reference = createHash('sha256').update(`fixture line ${label}`).digest('hex')
     return `${line}-${line}:\n[severity: ${severity}]\n[CAP-${label}] Verify this independent fixture line. Reference ${reference}.`
   }).join('\n---\n') + '\n---' : null
-  const text = limit ?? (file === 'noise' ? noise : file
+  const text = qualityText ?? limit ?? (file === 'noise' ? noise : file
     ? (/^pad-/.test(file) ? 'LGTM!' : `2-2:\n[severity: major]\n[GH330-${file}] ${modelProbe} Verify the fixture rounding boundary.\n---`)
     : `${modelProbe} Synthetic receipt calculation summary.`)
   if (chat) {
@@ -223,6 +260,10 @@ const server = createServer(async (req, res) => {
     const chat = url.pathname === '/v1/chat/completions'
     if (!chat && url.pathname !== '/v1/responses') { res.writeHead(404).end(); return }
     const [status, result] = await model(JSON.parse(body), chat)
+    if (result === undefined) {
+      res.writeHead(200, {'content-type': 'application/json'}).end('{"output": [')
+      return
+    }
     if (chat && status === 200) res.writeHead(status, { 'content-type': 'text/event-stream' }).end(result)
     else res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(result))
   } catch (error) {
