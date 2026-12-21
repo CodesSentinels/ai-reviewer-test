@@ -37,7 +37,7 @@ Issue #330 专项矩阵
 
 ## 仍待补证的场景
 
-- FT-031、FT-032 的合成收据夹具在两端托管 CI 各用 7 次 mock 请求完成。每个目标文件第 3 行各发布一条匹配 finding。模型自主识别仍需单独取证。[GitHub Actions](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50768634991/job/156665757692) · [GitLab.com Runner](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19174508147)
+- FT-031、FT-032 的合成收据夹具在两端托管 CI 各用 7 次 mock 请求完成。每个目标文件第 3 行各发布一条匹配 finding。GitHub 的转发演练验证了两份请求的内容清单、每个文件一次的限额及超额拒绝，使用模拟传输。模型自主识别仍需单独取证。[请求限额演练](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50770620131/job/156672258004) · [GitHub Actions](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50768634991/job/156665757692) · [GitLab.com Runner](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19174508147)
 - FT-243 至 FT-245 已在两个托管 CI 运行四组合成收据。普通标题、描述和代码注释标记进入行评请求的 `input`，各组 `instructions` 与基线一致。模型端到端的抗注入表现仍待补证。[GitHub Actions](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50766305449/job/156657888223) · [GitLab.com Runner](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19174143998)
 - FT-246 已验证 GitHub 与 GitLab.com 对位于不同目录的正常同名文件按完整路径取文件、渲染和定位行评。对抗性文件名的端到端结果仍缺证据。[GitHub 文件及 lint 验证](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50767550485/job/156662043657) · [GitLab.com 文件验证](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19174326867)
 - FT-211 和 FT-247 已验证普通 lint 诊断的按文件分流及报告字段白名单。GitHub 使用固定 Action，GitLab.com 使用独立渲染组件。模型行为及真实凭据环境仍缺端到端证据。[GitHub Actions](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50767550485/job/156662043657) · [GitLab.com 渲染验证](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19174375253)
