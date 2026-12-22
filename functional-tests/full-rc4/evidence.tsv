@@ -33,7 +33,7 @@ A14	gitlab	pass	specified-simulation	478943c50eef8c1ae7bec3f09318421084bc4944	ht
 B24	gitlab	pass	specified-simulation	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/issues/330#issuecomment-7763217467	#330 明确以模拟环境验收，478943c 的四组 67 个用例通过
 B25	gitlab	pass	specified-simulation	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer/issues/330#issuecomment-7763217467	#330 明确以模拟环境验收，478943c 的四组 67 个用例通过
 B26	gitlab	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://gitlab.com/CodesSentinels/ai-reviewer-test/-/merge_requests/49#note_4497586393	新增提交使旧 summary 命令被作废，最终回复明确说明未发布
-B1	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	断言基线过滤、旧模型及零 OSS 请求；工件 revision 为 478943c
+B1	github	pass	e2e-controlled-model	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/51025210883/job/157535287728	#473 单项 PR 验证 Markdown、测试后缀和测试目录默认排除，三个合成内容标记均未进入模型；普通源码是唯一逐文件请求，实际第 2 行发表一条行评 https://github.com/CodesSentinels/ai-reviewer-test/pull/473#discussion_r5014920908。原始基线 https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985
 B7	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	断言基线过滤、旧模型及零 OSS 请求；工件 revision 为 478943c
 B10	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49749281985	断言基线过滤、旧模型及零 OSS 请求；工件 revision 为 478943c
 B2	github	pass	e2e	478943c50eef8c1ae7bec3f09318421084bc4944	https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/49756579084	#398 模型桩触发三种只读工具和超过八轮执行

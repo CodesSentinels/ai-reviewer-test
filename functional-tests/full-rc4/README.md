@@ -199,6 +199,8 @@ GitLab.com 的固定 trigger 使用合成评论历史验证了速率限制。第
 
 固定 rc.4 的 GitHub workflow 安全套件 52 项断言通过，覆盖只读扫描作业、审查作业检出可信默认分支和 JSON 工件隔离。GitLab.com 固定 trigger 收到合成 fork MR Open Hook 后前置拒绝，零平台请求；同仓库对照照常完成身份和项目预检后由受控的无效模型配置结束。真实 fork PR/MR 和工件的端到端证据仍待补。[GitHub 工作流检查](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/50755041309) · [GitLab fork 对照](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19172232723) · [GitLab 独立报告校验](https://gitlab.com/CodesSentinels/subgroup/sub-project/-/jobs/19172130026)
 
+[独立 PR #473](https://github.com/CodesSentinels/ai-reviewer-test/pull/473) 只测试 Issue #330 B1。四个测试文件、逐文件判定和实际 GitHub 行评位于同一 PR 或其关联作业。[通过作业](https://github.com/CodesSentinels/ai-reviewer-test/actions/runs/51025210883/job/157535287728) · [行评](https://github.com/CodesSentinels/ai-reviewer-test/pull/473#discussion_r5014920908)
+
 固定 rc.4 的发布判断、版本阻塞项和性能取证范围已汇总到[发布验收报告](RELEASE-ASSESSMENT.md)。
 
 完整项目验收仍在进行。`coverage.mjs` 默认打印分组数量，`--json` 可查尚无证据的适用用例。
