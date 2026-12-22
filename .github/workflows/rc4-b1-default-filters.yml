@@ -1,0 +1,73 @@
+name: B1 Default review filters
+
+on:
+  pull_request:
+    branches: [test/rc4/b1-default-filters-base-1222]
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: >-
+      github.repository == 'CodesSentinels/ai-reviewer-test' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'test/rc4/b1-default-filters-1222'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: checkout-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: CodesSentinels
+          repositories: ai-reviewer
+      - uses: actions/checkout@v4
+        with:
+          repository: CodesSentinels/ai-reviewer
+          ref: 478943c50eef8c1ae7bec3f09318421084bc4944
+          token: ${{ steps.checkout-token.outputs.token }}
+          path: reviewer
+          persist-credentials: false
+      - name: Package the pinned reviewer
+        run: |
+          test "$(git -C reviewer rev-parse HEAD)" = 478943c50eef8c1ae7bec3f09318421084bc4944
+          tar -czf "$RUNNER_TEMP/b1-reviewer.tgz" -C reviewer action.yml dist/index.js dist/tiktoken_bg.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b1-reviewer
+          path: ${{ runner.temp }}/b1-reviewer.tgz
+          retention-days: 2
+
+  verify-b1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    needs: package
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: b1-reviewer
+          path: ${{ runner.temp }}
+      - id: review-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: CodesSentinels
+          repositories: ai-reviewer-test
+      - name: Review the PR and verify default file filtering
+        env:
+          B1_GITHUB_TOKEN: ${{ steps.review-token.outputs.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/b1-reviewer"
+          tar -xzf "$RUNNER_TEMP/b1-reviewer.tgz" -C "$RUNNER_TEMP/b1-reviewer"
+          node functional-tests/b1-default-filters/run.mjs "$RUNNER_TEMP/b1-reviewer"
