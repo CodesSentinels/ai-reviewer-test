@@ -63,11 +63,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ steps.bot-token.outputs.token }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          # R10（ai-reviewer#330 A10–A14）：模型变量，未设置时为空串，沿用下面的 openai_*_model。
-          # 回测期间指向模拟模型服务，测完删除仓库变量即恢复。
-          AI_REVIEWER_LIGHT_MODEL: ${{ vars.AI_REVIEWER_LIGHT_MODEL }}
-          AI_REVIEWER_HEAVY_MODEL: ${{ vars.AI_REVIEWER_HEAVY_MODEL }}
-          MOCK_MODEL_KEY: ${{ secrets.MOCK_MODEL_KEY }}
         with:
           bot_github_login: "codesentinel-review-bot[bot]"
           # resolve_token: ${{ secrets.BOT_PAT }}
