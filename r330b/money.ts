@@ -5,5 +5,5 @@ export function toCents(yuan: number): number {
 
 /** 把「分」格式化成带两位小数的元 */
 export function formatYuan(cents: number): string {
-  return (cents / 100).toFixed(2)
+  return (Math.round(cents) / 100).toFixed(2)
 }
