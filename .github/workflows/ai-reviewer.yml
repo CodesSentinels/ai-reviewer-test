@@ -68,11 +68,6 @@ jobs:
           AI_REVIEWER_LIGHT_MODEL: ${{ vars.AI_REVIEWER_LIGHT_MODEL }}
           AI_REVIEWER_HEAVY_MODEL: ${{ vars.AI_REVIEWER_HEAVY_MODEL }}
           MOCK_MODEL_KEY: ${{ secrets.MOCK_MODEL_KEY }}
-          # R10-B（ai-reviewer#330 B10/B12）：传入录制开关但不传 RUN_RECORD_ALLOW_GITHUB_HOSTED，测完还原
-          RUN_RECORD: ${{ vars.RUN_RECORD }}
-          RUN_RECORD_STORE: ${{ vars.RUN_RECORD_STORE }}
-          # R10-B（#330 B14/B15）：用量上报地址，测完还原
-          AI_REVIEWER_USAGE_ENDPOINT: ${{ vars.AI_REVIEWER_USAGE_ENDPOINT }}
         with:
           bot_github_login: "codesentinel-review-bot[bot]"
           # resolve_token: ${{ secrets.BOT_PAT }}
