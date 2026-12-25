@@ -52,17 +52,27 @@ jobs:
         with:
           node-version: "20"
       - uses: actions/checkout@v4
-      # R10 锁定 SHA（develop 上的 v0.3.0-rc.4，#330 回测修复 #332，dist SOURCE_SHA f99e8ba）
+      # R11 锁定 SHA（develop 上的 v0.3.0-rc.5，含 #334 #335 #341，dist SOURCE_SHA f2c0291）
       - uses: actions/checkout@v4
         with:
           repository: CodesSentinels/ai-reviewer
-          ref: 478943c50eef8c1ae7bec3f09318421084bc4944
+          ref: 1693c208a2776be273246064a9ee77daff483ded
           path: .github/ai-reviewer-action
           token: ${{ steps.bot-token.outputs.token }}
       - uses: ./.github/ai-reviewer-action
         env:
           GITHUB_TOKEN: ${{ steps.bot-token.outputs.token }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # 用量统计：录 metadata 档（只有 tokens 等元数据，不含源码），evals 从 OSS 自动导入
+          RUN_RECORD: ${{ vars.RUN_RECORD }}
+          RUN_RECORD_SAMPLE_RATE: ${{ vars.RUN_RECORD_SAMPLE_RATE }}
+          RUN_RECORD_ALLOW_GITHUB_HOSTED: ${{ vars.RUN_RECORD_ALLOW_GITHUB_HOSTED }}
+          RUN_RECORD_STORE: ${{ vars.RUN_RECORD_STORE }}
+          RUN_RECORD_OSS_REGION: ${{ vars.RUN_RECORD_OSS_REGION }}
+          RUN_RECORD_OSS_BUCKET: ${{ vars.RUN_RECORD_OSS_BUCKET }}
+          RUN_RECORD_OSS_PREFIX: ${{ vars.RUN_RECORD_OSS_PREFIX }}
+          OSS_ACCESS_KEY_ID: ${{ secrets.OSS_ACCESS_KEY_ID }}
+          OSS_ACCESS_KEY_SECRET: ${{ secrets.OSS_WRITE_ACCESS_KEY_SECRET }}
         with:
           bot_github_login: "codesentinel-review-bot[bot]"
           # resolve_token: ${{ secrets.BOT_PAT }}
