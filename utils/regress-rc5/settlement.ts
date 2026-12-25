@@ -9,6 +9,6 @@ export interface Settlement {
 
 export function settle(orderId: string, amountYuan: number, now = new Date()): Settlement {
   const fee = calcFee(amountYuan)
-  const payout = amountYuan - fee
+  const payout = (Math.round(amountYuan * 100) - fee) / 100
   return {orderId, payout, settledAt: now.toISOString()}
 }
