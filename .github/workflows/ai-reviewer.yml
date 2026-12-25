@@ -63,6 +63,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ steps.bot-token.outputs.token }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # 仅本探针分支：显式关闭推理（ai-reviewer#330 rc.5 补测）
+          AI_REVIEWER_HEAVY_MODEL: '{"provider":"openai","name":"gpt-5.4-mini","params":{"reasoningEffort":"none"},"pricing":{"input":0.75,"output":4.5,"cachedInput":0.075}}'
           # 用量统计：录 metadata 档（只有 tokens 等元数据，不含源码），evals 从 OSS 自动导入
           RUN_RECORD: ${{ vars.RUN_RECORD }}
           RUN_RECORD_SAMPLE_RATE: ${{ vars.RUN_RECORD_SAMPLE_RATE }}
