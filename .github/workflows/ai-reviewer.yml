@@ -1,7 +1,7 @@
-name: Live review 9d2470f
+name: Live default-medium review 9d2470f
 on:
   pull_request:
-    branches: [test/live-9d2470f-base]
+    branches: [test/live-9d2470f-medium-base]
     types: [opened, synchronize, reopened]
 permissions:
   contents: read
@@ -58,7 +58,7 @@ jobs:
           AI_REVIEWER_LIGHT_MODEL: >-
             ${{ contains(github.head_ref, 'code-only') && '{"provider":"deepseek","name":"deepseek-chat","apiKeyRef":"DEEPSEEK_API_KEY"}' || '{"provider":"openai","name":"gpt-5.4-nano"}' }}
           AI_REVIEWER_HEAVY_MODEL: >-
-            ${{ contains(github.head_ref, 'code-only') && '{"provider":"deepseek","name":"deepseek-chat","apiKeyRef":"DEEPSEEK_API_KEY"}' || '{"provider":"openai","name":"gpt-5.4-mini","params":{"reasoningEffort":"none"}}' }}
+            ${{ contains(github.head_ref, 'code-only') && '{"provider":"deepseek","name":"deepseek-chat","apiKeyRef":"DEEPSEEK_API_KEY"}' || '{"provider":"openai","name":"gpt-5.4-mini"}' }}
         with:
           bot_github_login: 'codesentinel-review-bot[bot]'
           debug: true
@@ -73,5 +73,3 @@ jobs:
           max_review_comments: '10'
           openai_timeout_ms: '180000'
           openai_retries: '2'
-          path_filters: |
-            functional-tests/live-9d2470f/**/*.ts
