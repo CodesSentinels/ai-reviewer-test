@@ -1,0 +1,161 @@
+{
+  "tested_source": "9d2470f24b58ad8ae1164adedd97e7c0d7f759e9",
+  "date": "2026-12-29",
+  "acceptance": "failed",
+  "github_prs": [
+    477,
+    478,
+    479
+  ],
+  "gitlab_project": "CodesSentinels/sub-g6/ai-reviewer-test-sub",
+  "gitlab_mrs": [
+    2,
+    3
+  ],
+  "automation": {
+    "jest_passed": 4335,
+    "jest_skipped": 13,
+    "jest_failed": 0,
+    "evals_passed": 310,
+    "evals_failed": 0,
+    "harness_typecheck": "passed",
+    "dist_fresh_exit_code": 1
+  },
+  "confirmed_issues": [
+    {
+      "id": "F1",
+      "severity": "P2",
+      "kind": "functional",
+      "title": "GitHub comment tools use an empty HEAD SHA and return stale answers",
+      "github_comment": 5083628203,
+      "github_run": 52482429632,
+      "code": [
+        "src/model-config.ts:673",
+        "src/review-tools.ts:141",
+        "src/platform/github-execution-context.ts:137",
+        "src/conversation.ts:416"
+      ]
+    },
+    {
+      "id": "F2",
+      "severity": "P2",
+      "kind": "review_quality",
+      "title": "Incremental review repeats an existing issue on the wrong file",
+      "github_comments": [
+        5083560599,
+        5083679802
+      ],
+      "gitlab_note": 4594362443,
+      "github_runs": [
+        52481025276,
+        52483409267
+      ],
+      "gitlab_pipeline": 3259067344
+    },
+    {
+      "id": "F3",
+      "severity": "release-blocker",
+      "kind": "packaging",
+      "title": "Committed dist bundles are stale",
+      "committed_source_sha": "72cd65617f169564b08e845f9640472add176eb2",
+      "dist_fresh_exit_code": 1
+    }
+  ],
+  "additional_observation": {
+    "title": "Unsupported assertion about GitHub review-comment event payload",
+    "github_comment": 5083592451,
+    "disproved_by_run": 52482073324,
+    "scope": "single model-quality observation under reasoningEffort=none"
+  },
+  "github_runs": {
+    "combined_initial": 52480354017,
+    "code_only_clean": 52480361567,
+    "combined_incremental": 52481025276,
+    "after_fixture_fixes": 52481674736,
+    "thread_help": 52482073324,
+    "thread_conversation": 52482429632,
+    "default_reasoning_initial": 52482922478,
+    "default_reasoning_incremental": 52483409267
+  },
+  "gitlab_pipelines": {
+    "initial": 3259058324,
+    "clean": 3259058724,
+    "incremental": 3259067344,
+    "help": 3259067481,
+    "after_fixture_fixes": 3259076609
+  },
+  "gitlab_after_fixes": {
+    "version": "9d2470f24b58",
+    "snapshotId": "gitlab-codessentinels-sub-g6-ai-reviewer-test-sub-2-f94da441ccea-20261229t084620444z",
+    "findings": 0,
+    "files": [
+      {
+        "path": "functional-tests/live-9d2470f/cancellation.ts",
+        "endState": "complete"
+      }
+    ],
+    "tokens": {
+      "inputTokens": 17798,
+      "outputTokens": 1228,
+      "cachedInputTokens": 7552,
+      "reasoningTokens": 0
+    }
+  },
+  "strict_replay": {
+    "runId": "gitlab-codessentinels-sub-g6-ai-reviewer-test-sub-2-d4bea6106ba1-20261229t084008781z.full",
+    "snapshotId": "gitlab-codessentinels-sub-g6-ai-reviewer-test-sub-2-d4bea6106ba1-20261229t084008781z",
+    "status": "pass",
+    "comparison": {
+      "equal": true,
+      "differences": [],
+      "counts": {
+        "writes": 0,
+        "findings": 0,
+        "droppedFindings": 0
+      }
+    },
+    "platformMismatches": [],
+    "modelMismatches": [],
+    "unconsumed": {
+      "reads": {
+        "listComments": 1,
+        "getFileContent": 5,
+        "searchCode": 2,
+        "listRepositoryTree": 2
+      },
+      "writes": 0,
+      "modelCalls": 0
+    },
+    "reviewError": null,
+    "error": null,
+    "notes": [
+      "effective options differ from the recording (code baseline changed, or a model variable whose apiKeyRef is not in the snapshot)"
+    ],
+    "durationMs": 43
+  },
+  "cleanup": {
+    "required_pipelines": {
+      "3259058324": "success",
+      "3259058724": "success",
+      "3259067344": "success",
+      "3259067481": "success",
+      "3259076609": "success"
+    },
+    "temporary_webhook_deleted": true,
+    "temporary_trigger_deleted": true,
+    "temporary_runner_deleted": true,
+    "temporary_branch_protection_removed": true,
+    "runner_processes_stopping": [
+      40872
+    ],
+    "cancelled_teardown_pipelines": [],
+    "default_branches_modified": false,
+    "old_local_runner_token_rotated_and_verified": true
+  },
+  "limitations": [
+    "Google was covered by automated tests, not a real credential-backed review.",
+    "Web search was disabled in live reviews.",
+    "Production dist was rebuilt in test environments; committed dist was not modified.",
+    "Not every pre-existing command or permission combination was exercised on the real platforms."
+  ]
+}
