@@ -73,5 +73,3 @@ jobs:
           max_review_comments: '10'
           openai_timeout_ms: '180000'
           openai_retries: '2'
-          path_filters: |
-            functional-tests/live-9d2470f/**/*.ts
