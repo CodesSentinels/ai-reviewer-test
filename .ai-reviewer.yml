@@ -1,0 +1,16 @@
+version: 1
+profile:
+  languages: [typescript]
+  domains: [backend]
+project_context: |
+  This is a synthetic checkout fixture. Money uses whole cents. Every receipt item contributes
+  to the total. Reserving all remaining stock is valid. Cancellation restores each unit once.
+exclude:
+  - '**/generated/**'
+rules:
+  - paths: ['functional-tests/live-9d2470f/**']
+    instructions: |
+      Check complete implementations and callers using the available read_file, list_directory
+      and search_code tools. If shell is available, inspect these local fixture files with
+      read-only shell commands as well. Check order totals, exact-stock boundaries and callers.
+      Report only concrete behavior regressions, and keep behavior-preserving changes quiet.
