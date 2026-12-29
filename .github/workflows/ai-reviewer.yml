@@ -3,6 +3,8 @@ on:
   pull_request:
     branches: [test/live-9d2470f-base]
     types: [opened, synchronize, reopened]
+  pull_request_review_comment:
+    types: [created]
 permissions:
   contents: read
   pull-requests: write
@@ -11,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   review:
-    if: github.event.sender.type != 'Bot'
+    if: github.event.sender.type != 'Bot' && github.event.pull_request.base.ref == 'test/live-9d2470f-base'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -73,5 +75,3 @@ jobs:
           max_review_comments: '10'
           openai_timeout_ms: '180000'
           openai_retries: '2'
-          path_filters: |
-            functional-tests/live-9d2470f/**/*.ts
